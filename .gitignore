@@ -232,3 +232,4 @@ data/private/
 # old uncompressed copy (we commit the .csv.gz)
 data/statement_lines.csv
 data/*.tmp
+.DS_Store

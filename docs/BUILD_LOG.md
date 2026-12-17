@@ -218,3 +218,14 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 
 ### 44. The project title is not editable in the import dialog (minor)
 - Name comes from the file name (`Live_statements`); renamed after import.
+
+### 45. Enter in the @mention picker submitted the whole prompt (product-gap candidate, and my mistake)
+- On the home prompt, the @mention menu ("Projects / Automations / Agents / Media") did not open its sub-list on
+  click; pressing Enter to choose "Projects" sent the prompt instead (only "@" + the attached rules.md). EVE started
+  building an app named "Mention Tracker". Lesson for me: never press Enter in a prompt box that submits on Enter.
+  For Taskade: Enter inside an open picker should choose, not send.
+
+### 46. Good: EVE understood the product from the rules file alone (product positive)
+- With no instructions, only `rules.md`, EVE planned "PayoutGuard": a private Residual Reviewer, a public helper that
+  cannot see payout records, a review flow, no automatic emails, and "the access boundary applied to the data, not
+  just hidden in the screens". Strong default security thinking.
