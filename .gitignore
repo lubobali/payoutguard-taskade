@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PayoutGuard: never commit secrets or private data
+.env
+.env.*
+!.env.example
+data/private/
+*.local.csv
