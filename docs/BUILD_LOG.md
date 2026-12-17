@@ -235,3 +235,13 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - The first accidental build (no project, only rules.md) also lost connection, later, at agent setup. So it is either EVE choking on a big project (694 KB, 26 columns) or a flaky AI service today, or both.
 - Fix to try: tell EVE the column list and NOT to read the rows; or build on a small sample project first and point the app at the full one after.
 - Product gap for FIELD_NOTES: no guidance on how big a project EVE can inspect, and the retry button switches to a more expensive model.
+
+### 48. Smaller data did not fix EVE; the AI stream keeps dropping (Dec 17)
+- New design: "November 2026 Close" (300 rows) + "Monthly Totals" (12 rows), prompt lists the columns and says not
+  to read all rows. EVE got further: Projects, Agents, Knowledge, Automations all done. Then "AI Model Paused" before
+  the Interface step. Try Again (stronger model) -> "Reconnecting..." for 3+ minutes.
+- 4 builds tonight, all died with the same "AI model stopped responding" / "Reconnecting", so size was not the
+  (only) cause. Browser console: Apollo GraphQL errors; network: ph.taskade.cloud fails with ERR_SSL_PROTOCOL_ERROR
+  (analytics host, also fails from curl on this Mac, so probably not the cause).
+- Next test: same build from another network (phone hotspot) to split "Taskade service" vs "home network".
+- Field note: a long build has no checkpoint you can resume from reliably; Resume and Try Again both re-hang.
