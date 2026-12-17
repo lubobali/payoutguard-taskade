@@ -245,3 +245,14 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   (analytics host, also fails from curl on this Mac, so probably not the cause).
 - Next test: same build from another network (phone hotspot) to split "Taskade service" vs "home network".
 - Field note: a long build has no checkpoint you can resume from reliably; Resume and Try Again both re-hang.
+
+### 49. ROOT CAUSE: a Genesis app has its own space; projects in Home are invisible to it (Dec 17)
+- EVE finished build #4 cleanly and said it could not find "November 2026 Close" / "Monthly Totals": "Two checks of
+  this app space found only TASKS.md". The app lives in its own subspace; our CSVs were imported into Home.
+- This likely explains #47 too: EVE kept searching for a project it could not reach until the model timed out.
+- Fix: import the CSVs from inside the app (Workspace tab -> Projects -> Import -> Import CSV). Done, both projects
+  now in the app space.
+- Good EVE behaviour (product positive): it refused to invent "substitute financial records", wrote the blocker
+  to its ledger, and flagged on its own that filtering by agent_email in the page is not data-level isolation.
+- Field note / product gap: the home prompt box lets you name Home projects, but the built app cannot see them, and
+  nothing in the UI says so. Customers will hit this on day one.
