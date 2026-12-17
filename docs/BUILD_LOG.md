@@ -197,3 +197,24 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 ### 39. Questions drawn from one pool for mistakes and traps (eval design)
 - If only trap rows got "I think I was underpaid", the question itself would leak the answer. Every eval row gets a
   random question from the same 5 templates; a test checks the same templates appear on both mistakes and traps.
+
+## Step 4 in Taskade (Dec 17 2026)
+
+### 40. The Import button is not where the help doc says (product-gap candidate)
+- Docs: "Create new -> Import". In the Genesis-first UI the workspace page has no import; it lives inside an app
+  (Home -> Projects -> top right "Import"). Took 5 clicks of searching.
+
+### 41. "Only the first 100 rows will be displayed" (product-gap candidate, wording)
+- The CSV import dialog says only 100 rows will be displayed. It means the preview: all 3,600 rows were imported.
+  A finance user could easily think their data was cut off.
+
+### 42. Good: column types auto-detected correctly (product positive)
+- 25 columns: money/counts as Number, month/era/check_status as Select, the rest Text. No manual fixes needed.
+
+### 43. Round trip verified to the cent (proof)
+- Downloaded the project back (`/d/{id}.csv`) and compared with our file: 3,600 rows, expected 1,708,980,041 cents,
+  paid 1,708,909,393, owed 70,648, 8 mismatches. Identical. Note for scoring later: Taskade's export renames the
+  primary column to `text` and adds `id, parentId, completed`.
+
+### 44. The project title is not editable in the import dialog (minor)
+- Name comes from the file name (`Live_statements`); renamed after import.
