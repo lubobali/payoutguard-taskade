@@ -23,7 +23,7 @@ finance checks spreadsheets by hand.
 |---|---|---|
 | 0 ✅ | **Foundations**: repo layout, uv, ruff, pytest, pre-commit, secret scanning, CI, security rules | CI green on main, secret scan passes, `make check` runs everything |
 | 1 ✅ | **Acceptance tests + eval harness first (TDD)**: write the tests that define "done" before any feature | Tests exist and fail for the right reason (nothing built yet) |
-| 2 | **Data export** from StarRocks (read-only user) -> monthly residual CSV, with schema checks | Export tests pass; totals match StarRocks to the cent |
+| 2 ✅ | **Data export** from StarRocks (read-only user) -> monthly residual CSV, with schema checks | Export tests pass; totals match StarRocks to the cent |
 | 3 | **Plant known mistakes** + `answer_key.csv` (fixed seed, reproducible) | Planting tests pass; every planted row is in the key |
 | 4 | **Build the Taskade app** with EVE: projects, dashboard, 3 agents, rules doc as knowledge | App runs in a "PayoutGuard (dev)" copy |
 | 5 | **Security in Taskade**: App Users sign-in, record access, "Keep agents inside this app", consent, approvals | Agent A cannot see Agent B; unmatched login sees nothing; no email without approval |

@@ -85,3 +85,23 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 ### 16. Export refuses to write if totals differ by even 1 cent (design)
 - Python sums the statements, StarRocks sums in SQL. Any difference stops the export before a file is written
   (atomic write via temp file + rename), tested with a 1-cent mismatch.
+
+### 17. The other project's security monitoring caught our admin read (security, honest finding)
+- **What:** the one-time contract roster export logged in as `root` from the Mac (through Docker's port), which the
+  StarRocks health check counts as a **remote root login**. After-check: `S2 root used for daily work: ok -> fail`
+  (20 root logins, 1 remote). `S3` also counted 1 failed login (our first try, without a password).
+- **Impact:** read-only, fictional data, nothing changed. S1 unchanged (309, pre-existing). S2 clears when the login
+  ages out of the 7-day window. We did not touch the other project to hide it.
+- **Fix:** roster exports now use the DBA login `pp_dba`, never `root`. Root password removed from `.env` right after.
+- **Lesson:** "it's only a read" is not a reason to use the master key. And: run the other system's monitoring
+  before and after, it is the only way we would have known.
+
+### 18. Export results (proof)
+- 3,900 statements, 300 agents, 13 months. Python totals = StarRocks totals to the cent:
+  sales 1,203,261,349,465 cents, residual 4,152,616,677, commission 1,718,897,347.
+- All 65,000 merchant rows re-checked against the contract split while building (0 mismatches).
+
+### 19. Local secret scan flagged our own .env (tooling)
+- `gitleaks detect --no-git` scans every file on disk, including the gitignored `.env` with the finance password.
+  Not a leak (never committed), but a noisy gate trains people to ignore it. Local gate is now
+  `gitleaks protect --staged` (exactly what is about to be committed); CI scans the full git history.

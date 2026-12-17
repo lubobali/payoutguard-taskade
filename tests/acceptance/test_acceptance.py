@@ -130,3 +130,13 @@ def test_6_scanner_really_catches_things():
     assert not _luhn("4242" * 3 + "4243")
     real = "someone" + "@" + "gmail.com"
     assert not real.endswith(_ALLOWED_EMAIL) and _EMAIL.search(real)
+
+
+def test_exported_statements_equal_starrocks_totals_to_the_cent():
+    from payoutguard.statements import totals
+
+    with open(need(STATEMENTS, 2), newline="") as f:
+        ours = totals(csv.DictReader(f))
+    expected = read_json(STARROCKS_TOTALS, 2)
+    assert ours == expected
+    assert (ours["statements"], ours["agents"], ours["months"]) == (3900, 300, 13)
