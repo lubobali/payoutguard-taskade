@@ -25,6 +25,15 @@ COLUMNS: tuple[str, ...] = (
     "paid_commission_cents",
 )
 
+# What the payout system actually used: the evidence the AI reads.
+PAID_COLUMNS: tuple[str, ...] = (
+    *COLUMNS,
+    "paid_split_bps",
+    "paid_merchant_count",
+    "deduction_cents",
+    "deduction_memo",
+)
+
 INTEGER_COLUMNS = (
     "agent_id",
     "merchant_count",
@@ -40,6 +49,9 @@ INTEGER_COLUMNS = (
 REASONS: frozenset[str] = frozenset(
     {"wrong_split", "missing_merchant", "duplicate_chargeback", "unlisted_fee", "rounding", "overpaid"}
 )
+
+NO_ERROR = "no_error"
+LABELS: frozenset[str] = REASONS | {NO_ERROR}
 
 _INT = re.compile(r"^-?\d+$")
 _FICTIONAL_EMAIL = re.compile(r"^[\w.+-]+@((example\.com)|([\w-]+\.)*example)$", re.I)

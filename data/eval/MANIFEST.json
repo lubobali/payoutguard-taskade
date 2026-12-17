@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "seed": 20261217,
+  "sets": {
+    "dev": [
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04"
+    ],
+    "test": [
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "demo": [
+      "2026-11"
+    ]
+  },
+  "frozen": [
+    "test_key.csv"
+  ],
+  "rule": "test set is held out: never used for tuning, scored once after the prompt is frozen",
+  "files": {
+    "dev_key.csv": "be199c6dac46eeec733a1ecba1e3314bc5ec9fce160726bc44183443ab6c4f83",
+    "test_key.csv": "195d2f0a5aa08823a92ec1e3ee00738f3fd6b6e1aebbaa531aa9a9b68f3c1287",
+    "demo_key.csv": "8f238356d911dfbb0736f5e97c199c5cc8f8dc18672c4f7f6e8e89d02d389421"
+  },
+  "statements_paid_sha256": "9ff232ffd623211bfcb9a08e1a02295563a5e349951a2629ad8c8906cc69ba78"
+}

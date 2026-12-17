@@ -56,7 +56,9 @@ def test_export_writes_files_and_totals_match(tmp_path):
     rows = list(csv.DictReader(open(tmp_path / "statements.csv")))
     assert len(rows) == 1 and rows[0]["statement_id"] == "ST-2026-12-0054"
     assert json.loads((tmp_path / "starrocks_totals.json").read_text()) == GOOD_TOTALS
-    assert len(list(csv.DictReader(open(tmp_path / "statement_lines.csv")))) == 2
+    from payoutguard.export import read_lines
+
+    assert len(read_lines(tmp_path)) == 2
 
 
 def test_export_refuses_when_totals_differ_by_one_cent(tmp_path):

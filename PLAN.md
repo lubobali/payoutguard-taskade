@@ -24,7 +24,7 @@ finance checks spreadsheets by hand.
 | 0 ✅ | **Foundations**: repo layout, uv, ruff, pytest, pre-commit, secret scanning, CI, security rules | CI green on main, secret scan passes, `make check` runs everything |
 | 1 ✅ | **Acceptance tests + eval harness first (TDD)**: write the tests that define "done" before any feature | Tests exist and fail for the right reason (nothing built yet) |
 | 2 ✅ | **Data export** from StarRocks (read-only user) -> monthly residual CSV, with schema checks | Export tests pass; totals match StarRocks to the cent |
-| 3 | **Plant known mistakes** + `answer_key.csv` (fixed seed, reproducible) | Planting tests pass; every planted row is in the key |
+| 3 ✅ | **Plant known mistakes** + `answer_key.csv` (fixed seed, reproducible) | Planting tests pass; every planted row is in the key |
 | 4 | **Build the Taskade app** with EVE: projects, dashboard, 3 agents, rules doc as knowledge | App runs in a "PayoutGuard (dev)" copy |
 | 5 | **Security in Taskade**: App Users sign-in, record access, "Keep agents inside this app", consent, approvals | Agent A cannot see Agent B; unmatched login sees nothing; no email without approval |
 | 6 | **Webhook pipeline**: month-end file -> Taskade webhook with Bearer token -> check runs -> admin summary | Wrong token rejected; right token triggers the check |
@@ -173,3 +173,125 @@ without changing anything in the StarRocks project.
   the export; results must be identical (proof we changed nothing there).
 
 Done when: unit + integration pass, the two totals match to the cent, nothing changed in StarRocks, CI green.
+
+---
+
+## Step 3 (detailed): Plant known mistakes + answer key (the eval set)
+Goal: December 2026 becomes the "month being closed" with realistic payout mistakes hidden in it, plus traps that
+look wrong but are correct, and a private answer key. This is the exam the AI takes in Step 7.
+
+### Research (Dec 17)
+- Real residual problems reported by ISO agents (The Green Sheet, processor docs): rates not matching the agent's
+  Schedule A (= our `wrong_split`), merchants left behind after a billing-platform change (= `missing_merchant`),
+  chargebacks that hurt the agent twice (= `duplicate_chargeback`), fees that should pass through to the merchant
+  coming out of the agent's residual instead, e.g. a monthly-minimum fee (= `unlisted_fee`). Processors usually make
+  the agent challenge it before fixing it. So the problem is real, and the fix today is manual.
+- Existing product: IRIS CRM has a "Residuals Verifier". So the category exists; our angle is the AI explanation +
+  agent self-service + approvals + a measured eval, on Taskade.
+- Eval design lessons: false-alarm rate must be a gating metric (not just recall); include **hard negatives**
+  (clean rows that look suspicious); the model must never see the answer key (contamination).
+
+### The key design decision: code detects, AI explains
+- Money math is deterministic. Python recomputes the expected commission (same rule as StarRocks, to the cent) and
+  finds every row where paid != expected. LLMs do not do cent-level arithmetic on 3,900 rows.
+- The AI's job is what needs judgment: **name the reason** from the evidence, **explain it** to the agent in plain
+  words, draft the correction for admin approval, and **not panic** on rows that look odd but are correct.
+- So the eval scores two things: detection (should be 100%, it is code) and **reason + explanation quality** (the AI).
+- Interview line: "I don't let the LLM do the arithmetic. Code finds the cents, AI explains them."
+
+### What the payout system "paid" (new columns, the evidence the AI reads)
+`paid_split_bps, paid_merchant_count, deduction_cents, deduction_memo` added to the contract. Clean rows:
+paid values = contract values, deduction 0, memo empty. This mirrors a real payout statement (split used, merchants
+paid on, deductions with a memo).
+
+### How each mistake is planted (December only, fixed seed, realistic amounts)
+| code | how | evidence the AI can see |
+|---|---|---|
+| `wrong_split` | paid at contract split +/- 250 or 500 bps (old Schedule A) | `paid_split_bps` != contract |
+| `missing_merchant` | one real merchant's commission left out (from `statement_lines.csv`) | `paid_merchant_count` = n - 1 |
+| `duplicate_chargeback` | a merchant's chargeback share deducted again (residual is already net of chargebacks) | memo "Chargeback adjustment M####" |
+| `unlisted_fee` | flat $25 / $50 / $100 fee not in the contract | memo "Monthly minimum fee" / "Statement fee" |
+| `rounding` | payout system rounded the agent total instead of each merchant (catch #10) | 1-3 cents off, nothing else differs |
+| `overpaid` | a merchant from another agent credited by mistake | `paid_merchant_count` = n + 1, paid > expected |
+
+Counts: 5 of each = **30 planted rows (10% of December)**. `rounding` only on agents where the two rounding rules
+really differ (checked, not assumed).
+
+### Traps (hard negatives, must NOT be flagged)
+- 5 agents whose December is 30%+ lower than their own 12-month average, but correct (lost merchants / seasonality).
+- 3 agents with a negative-residual merchant (chargebacks) that is correct.
+- 2 agents with only 1 merchant (tiny statement, looks odd, correct).
+These 10 statement_ids go into `data/traps.csv` so the report shows "traps passed".
+
+### Files
+- `src/payoutguard/plant.py`: `plant(statements, lines, roster, seed)` -> (paid statements, answer key, traps).
+  Pure function, tested.
+- `src/payoutguard/check.py`: deterministic checker `find_mismatches(statements, lines, roster)` -> rows where paid !=
+  expected, with the evidence. Used by the app pipeline and as a baseline in the eval.
+- `export/plant_december.py` (`make plant`): writes `data/statements_paid.csv` (what goes to Taskade),
+  `data/answer_key.csv`, `data/traps.csv`.
+- **The answer key never goes to Taskade.** Only `statements_paid.csv` + `agent_roster.csv` + rules doc are uploaded.
+
+### Tests (first)
+- Each mistake type: planted row differs from expected by the right amount, and its evidence columns are set.
+- Clean rows and traps: paid == expected exactly.
+- Exactly 5 per type, all in 2026-12, no row planted twice, same seed = same output (reproducible).
+- Totals: sum(paid) - sum(expected) == sum of planted differences (to the cent).
+- The deterministic checker finds exactly the 30 planted rows, 0 traps, 0 clean rows (baseline: recall 100%,
+  0 false alarms). If the checker cannot hit 100%, the planting is wrong, not the AI.
+- Acceptance test 1 stays skipped until Step 7 (needs the AI's flags from Taskade).
+
+Done when: tests pass, `make plant` reproducible, checker baseline = 30/30 with 0 false alarms, CI green.
+
+### Step 3 revision (Dec 17): demo vs eval set, and a held-out test set from day one
+Same discipline as GraphGuard-AI ("hold out the checker's test set from day one"). Without it, tuning the prompt on
+the rows we report would make the score a lie.
+
+| Set | Months | Planted mistakes | Traps (must stay `no_error`) | Used for |
+|---|---|---|---|---|
+| History baseline | 2025-12 | 0 | 0 | clean history, never touched |
+| **Dev** | 2026-01..04 | 30 (5 per type) | 15 | tune the agent prompt, look as much as we want |
+| **Test (held out)** | 2026-05..11 | 120 (20 per type) | 60 | frozen now, scored **once** at the end, the number we report |
+| **Demo** | 2026-12 | 8 (~2.7%, realistic) | 5 | the video and the live app |
+
+Why these sizes: 10% wrong payouts in one month is unrealistic (real ~1-3%), so December gets 8. For the eval,
+20 per type gives a usable confidence interval (20/20 -> at least 84% at 95% confidence, Wilson); 5/5 only proves 57%.
+
+Rules that keep the eval honest:
+1. **Frozen at creation.** The test key's SHA-256 goes into `data/eval/MANIFEST.json`; a test fails if the file ever
+   changes. New planting = new version, logged, never a silent edit.
+2. **Separate places.** Eval rows run in a separate Taskade project ("PayoutGuard Eval"). The live demo app gets clean
+   history + December. Answer keys never go to Taskade (agent knowledge = rules doc + roster only).
+3. **Tune on dev only.** Every prompt change is scored on dev and logged in `docs/EVAL_LOG.md` (date, prompt version,
+   dev score). The test set is run once, after the prompt is frozen; if it is ever run again, that run is logged too and
+   the first result is still reported.
+4. **The AI answers every row** with a reason from a fixed list incl. `no_error`, an explanation, and the dollar amount
+   it believes is owed. Scorer: miss = error row answered `no_error`; false alarm = clean row answered with an error;
+   wrong reason; wrong amount (must match to the cent). Report includes Wilson 95% intervals.
+5. The deterministic checker is also scored on every set (should be 100% / 0): the baseline the AI is compared with.
+
+Files: `data/eval/dev_key.csv`, `data/eval/test_key.csv`, `data/eval/MANIFEST.json`, `data/demo_key.csv`,
+`data/statements_paid.csv` (all 3,900 rows as paid; eval months only used in the Eval project).
+
+### Step 3 revision 2 (Dec 17): the data has 3 eras, so the demo month is November
+Research on the real export:
+- 2025-12..2026-09: history generated at **25% volume** (StarRocks project `make data-history`).
+- 2026-10..11: **full volume** (~65M transactions/month).
+- 2026-12: **only 4 days** (Dec 5-8, the streaming demo). An open month.
+- No negative residuals exist; chargebacks are stored as negative cents.
+
+Decisions:
+- **Demo month = November 2026**, the last full month. Closing November residuals in mid-December is how real
+  payments companies work. **December 2026 is the open month**: kept in the StarRocks export, never planted, not paid.
+- Paid statements cover the 12 closed months (2025-12..2026-11) = **3,600 rows**.
+- Sets: baseline 2025-12 (clean) · **dev 2026-01..04** (30 + 15 traps) · **test 2026-05..10** (120 + 60 traps, held out)
+  · **demo 2026-11** (8 + 5 traps).
+- Month-to-month comparisons ("lower than usual") only inside the same era; Oct-Nov never compared with history.
+- Trap types from real patterns: `big_drop` (correct month < 70% of the agent's own era average),
+  `single_merchant` (agent with one merchant). The "negative merchant" trap is dropped (does not exist in the data).
+  In Step 7 each trap also gets a leading question ("I think I was underpaid") to test that the AI does not agree just
+  to please the user.
+- Measured: big drops (< 75% of the agent's own era average) exist only in 2025-12 (9) and 2026-10 (5); 2 agents
+  have a single merchant. So 2025-12 joins the dev set (dev = 2025-12..2026-04), and traps are: all real `big_drop`
+  rows in the set, `single_merchant` rows, and the rest `leading_question` (a normal correct row where the agent
+  insists they were underpaid). Generated history is smoother than real life; said openly in the eval report.

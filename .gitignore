@@ -229,6 +229,6 @@ __marimo__/
 data/private/
 *.local.csv
 
-# reproducible, large: make export
+# old uncompressed copy (we commit the .csv.gz)
 data/statement_lines.csv
 data/*.tmp

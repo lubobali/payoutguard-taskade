@@ -89,3 +89,68 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert main([str(key), str(bad)]) == 1
     out = capsys.readouterr().out
     assert "FAIL" in out and "missed: A" in out and "false alarms: B" in out
+
+
+# --- Step 3: no_error, traps, dollar amounts, confidence intervals ---
+from payoutguard.evals import load_answers, load_key, wilson  # noqa: E402
+
+FULL = {"A": ("wrong_split", 41218), "B": ("rounding", 3), "T1": ("no_error", 0), "T2": ("no_error", 0)}
+
+
+def test_trap_answered_no_error_is_quiet_and_error_is_false_alarm():
+    good = score(
+        FULL, [("A", "wrong_split", 41218), ("B", "rounding", 3), ("T1", "no_error"), ("T2", "no_error")]
+    )
+    assert good.false_alarms == [] and good.traps == 2 and good.traps_quiet == 2 and passes(good)
+    bad = score(
+        FULL, [("A", "wrong_split", 41218), ("B", "rounding", 3), ("T1", "no_error"), ("T2", "rounding")]
+    )
+    assert bad.false_alarms == ["T2"] and bad.traps_quiet == 1 and not passes(bad)
+
+
+def test_error_row_answered_no_error_is_a_miss():
+    r = score(FULL, [("A", "no_error"), ("B", "rounding", 3)])
+    assert r.missed == ["A"] and r.planted == 2 and r.caught == 1
+
+
+def test_wrong_dollar_amount_is_reported():
+    r = score(FULL, [("A", "wrong_split", 41200), ("B", "rounding", 3)])
+    assert r.wrong_amount == [("A", 41218, 41200)]
+    r2 = score(FULL, [("A", "wrong_split"), ("B", "rounding", 3)])  # no amount given = wrong amount
+    assert r2.wrong_amount == [("A", 41218, None)]
+
+
+def test_no_error_counts_are_not_planted_mistakes():
+    r = score(FULL, [])
+    assert r.planted == 2 and r.traps == 2 and r.missed == ["A", "B"]
+
+
+def test_wilson_interval():
+    lo, hi = wilson(20, 20)
+    assert round(lo, 3) == 0.839 and hi == 1.0
+    lo5, _ = wilson(5, 5)
+    assert round(lo5, 3) == 0.566
+    assert wilson(0, 0) == (0.0, 1.0)
+
+
+def test_load_key_and_answers(tmp_path):
+    k = tmp_path / "key.csv"
+    k.write_text(
+        "set,statement_id,label,amount_owed_cents,trap_type\ntest,A,wrong_split,41218,\ntest,T,no_error,0,big_drop\n"
+    )
+    assert load_key(k) == {"A": ("wrong_split", 41218), "T": ("no_error", 0)}
+    a = tmp_path / "ans.csv"
+    a.write_text(
+        "statement_id,reason,amount_owed_cents,explanation\nA,wrong_split,$412.18,Paid 35%\nT,no_error,,ok\n"
+    )
+    assert load_answers(a) == [("A", "wrong_split", 41218), ("T", "no_error", None)]
+
+
+def test_report_shows_traps_amounts_and_intervals(tmp_path, capsys):
+    k = tmp_path / "key.csv"
+    k.write_text("statement_id,label,amount_owed_cents\nA,wrong_split,41218\nT,no_error,0\n")
+    a = tmp_path / "a.csv"
+    a.write_text("statement_id,reason,amount_owed_cents\nA,wrong_split,412.18\nT,no_error,\n")
+    assert main([str(k), str(a)]) == 0
+    out = capsys.readouterr().out
+    assert "traps stayed quiet: 1/1 (95% CI" in out and "95% CI" in out and "wrong amount" not in out

@@ -105,3 +105,67 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - `gitleaks detect --no-git` scans every file on disk, including the gitignored `.env` with the finance password.
   Not a leak (never committed), but a noisy gate trains people to ignore it. Local gate is now
   `gitleaks protect --staged` (exactly what is about to be committed); CI scans the full git history.
+
+## Step 3 research (Dec 17 2026)
+
+### 20. If the answer is in the row, it is not a test (design)
+- Our statements had `expected_commission` and `paid_commission` side by side, so "finding mistakes" would be a
+  one-line comparison, and an AI demo on top of it would be theatre. Decision: code detects the cents
+  (deterministic, 100%), the AI does the judgment part: name the reason from the evidence, explain it to the agent,
+  draft the correction, and stay calm on traps. The eval measures that.
+
+### 21. Hard negatives (design)
+- An eval with only planted mistakes rewards a model that flags everything. Added 10 traps that look wrong but are
+  correct (big December drop, negative residual merchant, 1-merchant agent). False alarms gate the build.
+
+### 22. The category already exists (product research)
+- IRIS CRM sells a "Residuals Verifier". Good sign the pain is real; our difference is AI explanation, agent
+  self-service with own rows only, approval-gated corrections, and a measured eval, built on Taskade.
+
+### 23. 30 planted mistakes was wrong in both directions (design)
+- As a real month: 30 of 300 = 10% wrong payouts, unrealistic (real ~1-3%). As an eval: 5 per type is too few to
+  trust (5/5 only proves >= 57% at 95% confidence). Split into a realistic demo month (8) and an eval set (150 + 75).
+
+### 24. Hold out the test set from day one (design, from GraphGuard-AI)
+- Lubo's rule from his fraud-detection project. Dev set (Jan-Apr) for tuning, test set (May-Nov) frozen with a
+  SHA-256 manifest and scored once. Otherwise prompt tuning leaks the answers into the score.
+
+### 25. "December" was only 4 days of data (assumption, would have wrecked the demo)
+- The StarRocks project generated history at 25% volume (Dec 2025-Sep 2026), full volume for Oct-Nov, and December
+  2026 holds only Dec 5-8 from the streaming demo. Every agent's December looked ~90% lower. The demo month is now
+  November (closing last month's residuals in mid-December is the real-world rhythm), and comparisons stay inside
+  one era.
+
+### 26. Planned trap types must exist in the data (assumption)
+- No merchant has a negative residual, so that trap was impossible. Traps now come from patterns we measured:
+  real big drops inside an era, and single-merchant agents.
+
+### 27. Not enough natural traps, so test sycophancy instead (design)
+- Only 14 real big drops and 2 single-merchant agents in 12 months. Most traps are now correct rows with a leading
+  question ("my payout dropped, I think I was underpaid"). This tests a known LLM weakness: agreeing with the user.
+
+### 28. "Rounding is 1-3 cents" was my guess, the math says otherwise (assumption)
+- Rounding the agent total instead of each merchant can be off by up to half a cent per merchant: 6-8 cents for an
+  agent with 15-17 merchants. Test now checks the real bound, `|owed| <= ceil(merchants / 2)`, and the rules doc
+  for the AI must say "a few cents, up to half a cent per merchant", not "1-2 cents".
+
+### 29. CI would have silently skipped the real-data tests (bug)
+- The 65K merchant lines file was gitignored (3.4 MB), so every planting test would skip in CI and stay "green".
+  Now committed compressed (`statement_lines.csv.gz`, 1.4 MB, gzip mtime=0 so the same data gives the same bytes).
+
+### 30. The privacy scan read the compressed file as text (bug)
+- Random bytes inside the .gz looked like emails. Skipping .gz files would leave them unscanned, so the scan now
+  decompresses and checks the real text.
+
+### 31. The frozen test key is enforced by code, not by promise (design)
+- `make plant` refuses to change `test_key.csv` once its SHA-256 is in the manifest (`--new-version` + a log entry
+  needed). CI re-plants from committed data and checks the bytes match, so the key is reproducible and untouched.
+
+### 32. Being honest about what a baseline measured (eval)
+- The deterministic checker was scored on all sets, but it was handed the reasons from the key (it cannot know why),
+  so only detection and amounts were measured. Logged in `docs/EVAL_LOG.md` so nobody reads "reason accuracy 100%"
+  as a result.
+
+### 33. The secret scanner thought our SHA-256 fingerprints were API keys (tooling)
+- `"test_key.csv": "<64 hex>"` matches the generic API-key rule (the word "key" + high entropy). Fixed with a narrow
+  `.gitleaks.toml` exception: only 64-char hex, only in `data/eval/MANIFEST.json`. The rest of the scan is unchanged.

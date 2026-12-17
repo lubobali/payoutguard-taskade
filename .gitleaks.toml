@@ -1,0 +1,10 @@
+# Default gitleaks rules, plus one narrow exception:
+# the eval manifest holds SHA-256 fingerprints of the answer-key files ("test_key.csv": "<64 hex>").
+# They look like API keys to the generic rule. Only 64-char lowercase hex in that one file is allowed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "SHA-256 file fingerprints in the eval manifest"
+paths = ['''data/eval/MANIFEST\.json''']
+regexes = ['''[0-9a-f]{64}''']

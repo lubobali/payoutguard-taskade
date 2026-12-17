@@ -1,4 +1,4 @@
-.PHONY: install check test lint export roster
+.PHONY: install check test lint export roster plant
 install:
 	uv sync
 lint:
@@ -10,3 +10,5 @@ export:
 	set -a; [ -f .env ] && . ./.env; set +a; uv run python export/export_statements.py
 roster:
 	set -a; [ -f .env ] && . ./.env; set +a; uv run python export/export_roster.py
+plant:
+	uv run python export/plant_eval.py $(ARGS)

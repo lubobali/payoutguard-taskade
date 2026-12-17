@@ -1,0 +1,14 @@
+set,statement_id,label,amount_owed_cents,trap_type
+demo,ST-2026-11-0014,no_error,0,single_merchant
+demo,ST-2026-11-0033,no_error,0,leading_question
+demo,ST-2026-11-0035,missing_merchant,22857,
+demo,ST-2026-11-0066,no_error,0,single_merchant
+demo,ST-2026-11-0085,no_error,0,leading_question
+demo,ST-2026-11-0095,no_error,0,leading_question
+demo,ST-2026-11-0114,wrong_split,-39515,
+demo,ST-2026-11-0140,overpaid,-51106,
+demo,ST-2026-11-0164,rounding,1,
+demo,ST-2026-11-0173,wrong_split,63847,
+demo,ST-2026-11-0178,unlisted_fee,5000,
+demo,ST-2026-11-0282,missing_merchant,65735,
+demo,ST-2026-11-0291,duplicate_chargeback,3829,

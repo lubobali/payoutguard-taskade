@@ -103,10 +103,18 @@ def _tracked_text_files() -> list[Path]:
     return [ROOT / p for p in out.stdout.split() if Path(p).suffix not in skip and (ROOT / p).is_file()]
 
 
+def _read_text(path: Path) -> str:
+    if path.suffix == ".gz":  # scan what is inside, never skip compressed files
+        import gzip
+
+        return gzip.decompress(path.read_bytes()).decode(errors="ignore")
+    return path.read_text(errors="ignore")
+
+
 def test_6_no_card_numbers_or_real_emails_in_repo():
     problems = []
     for path in _tracked_text_files():
-        text = path.read_text(errors="ignore")
+        text = _read_text(path)
         problems += [f"{path.name}: card-like number" for n in _CARDLIKE.findall(text) if _luhn(n)]
         problems += [
             f"{path.name}: {m.group(0)}"
