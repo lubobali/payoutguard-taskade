@@ -169,3 +169,31 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 ### 33. The secret scanner thought our SHA-256 fingerprints were API keys (tooling)
 - `"test_key.csv": "<64 hex>"` matches the generic API-key rule (the word "key" + high entropy). Fixed with a narrow
   `.gitleaks.toml` exception: only 64-char hex, only in `data/eval/MANIFEST.json`. The rest of the scan is unchanged.
+
+## Step 4 research (Dec 17 2026)
+
+### 34. The live app must not contain the eval mistakes (design)
+- `statements_paid.csv` has all 158 planted mistakes, 150 of them in history months. Uploaded as-is, the live app
+  would show agents 150 unexplained wrong payouts in their history. Live app gets clean history + November only;
+  eval rows go to a separate project.
+
+### 35. Taskade's normal CSV export drops custom fields (product-gap candidate)
+- "Export as CSV" keeps only depth/id/text/note/completed. The fields we need (reason, amount, explanation) need the
+  Table view export or `/d/{projectId}.csv`. Easy to get wrong when scoring an agent.
+
+### 36. Changelog features missing from the help docs (product-gap candidate)
+- "Keep agents inside this app" and "Ask for consent before a chat" (changelog Dec 11) are not in the help center yet.
+
+### 37. AI credit cost per run is not documented (product-gap candidate)
+- Planning a 180-row eval without a number is guesswork. We measure on the 45-row dev set first.
+
+## Step 4 build (Dec 17 2026)
+
+### 38. A wrong split can overpay, not only underpay (design check)
+- November demo: Aisha Nguyen was paid at 45% instead of her 40% contract (overpaid $395.15). Her label is
+  `wrong_split`, not `overpaid`. The rules doc tells the AI to check evidence in a fixed order (split first), so a
+  negative amount alone never decides the reason.
+
+### 39. Questions drawn from one pool for mistakes and traps (eval design)
+- If only trap rows got "I think I was underpaid", the question itself would leak the answer. Every eval row gets a
+  random question from the same 5 templates; a test checks the same templates appear on both mistakes and traps.

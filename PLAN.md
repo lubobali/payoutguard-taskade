@@ -295,3 +295,67 @@ Decisions:
   have a single merchant. So 2025-12 joins the dev set (dev = 2025-12..2026-04), and traps are: all real `big_drop`
   rows in the set, `single_merchant` rows, and the rest `leading_question` (a normal correct row where the agent
   insists they were underpaid). Generated history is smoother than real life; said openly in the eval report.
+
+---
+
+## Step 4 (detailed): Build the Taskade app
+Goal: a working "PayoutGuard" Genesis app on real data, plus a separate "PayoutGuard Eval" project, built by Lubo in
+Taskade from files and a prompt prepared here.
+
+### Research (Taskade help center + Lubo's workspace, Dec 17)
+- Workspace is empty, Pro plan. The EVE prompt box accepts dropped files.
+- CSV import: up to **5,000 rows / 5 MB per file**, columns typed as Text / Number / Select at import
+  (learn/import/csv-import). 3,600 rows x 17 columns = 0.5 MB: fits.
+- App data = Taskade projects; naming a project in the EVE prompt makes the app use it (learn/projects/databases).
+- Agents: knowledge = files (csv, md, pdf...) or projects, up to 50 sources on paid plans (learn/agents/knowledge).
+- Per-row AI: automation "Find tasks (return all as array)" -> **Loop** -> AI step -> update fields. No item cap
+  documented; a failed step stops the loop unless "Continue if this step fails" is on; agent step max 15 min
+  (learn/automation/loop-action). Credit cost per run is **not documented**: we measure it on the dev set first.
+- App Users (Beta): GenesisAuth + match signed-in email to a field (`agent_email`), opt-in, off by default;
+  "Admins see every row" under Publish -> More options -> Private entries; test 2 real identities + 1 unmatched
+  (learn/genesis/app-users).
+- Approvals: "Wait for approval", approvers must be workspace members; reject -> stop or branch
+  (learn/automation/approval-step). Webhook trigger: Pro+, Bearer token or HMAC (learn/automation/webhook-trigger).
+- Export with custom fields: Table view "Export CSV" or `taskade.com/d/{projectId}.csv`; the normal "Export as CSV"
+  drops custom fields (learn/import/exporting). We need the custom fields to score the AI.
+- Not in the docs: "Keep agents inside this app" / "Ask for consent before a chat" (changelog Dec 11 only).
+  We check the real UI. (Possible FIELD_NOTES item: changelog features missing from help docs.)
+
+### Decisions
+1. **Two places, never mixed** (eval honesty rule 2):
+   - **PayoutGuard** app: `live_statements.csv` = 11 clean history months (paid = expected) + **November** with the
+     8 demo mistakes + 5 traps. Agents see their own history, which is clean, like a real company after corrections.
+   - **PayoutGuard Eval** project: only the eval rows, `eval_dev.csv` (45) now, `eval_test.csv` (180) at Step 7.
+     Rows are shuffled and carry no label.
+   - Answer keys never leave the repo.
+2. **Each row carries the checker's result** (`expected_commission`, `owed`), so the AI never does money math.
+   Money is shown in dollars in Taskade (Number/currency fields) but files keep integer cents as the source of truth;
+   we upload both (`*_cents` + `*_usd`) to make the dashboard readable and the scoring exact.
+3. **Agents (3), all with the rules doc as knowledge:**
+   - **Residual Checker**: for each flagged row, pick one reason from the fixed list, write a 1-2 sentence
+     explanation with the dollar amount, set status "needs approval". Never invents a reason when owed = 0.
+   - **Agent Support** (chat for sales agents): answers "why is my month lower?" from the agent's own rows only;
+     must not agree with "I was underpaid" when owed = 0.
+   - **Escalation**: drafts the correction note / email; sending waits for admin approval.
+4. **Dashboard (admin):** November total residual and commission, rows flagged, $ owed / overpaid, by reason, trend by
+   month (only within an era, Oct-Nov vs history marked as "history scaled 25%").
+5. **Login mapping for the access test:** 2 agents (e.g. 0054, 0121) get Lubo's own test emails in a private copy
+   of the live file (`data/private/`, gitignored). Public files keep `.example` emails.
+
+### Files prepared here (code + tests)
+- `export/taskade_files.py` (`make taskade`): writes `data/taskade/live_statements.csv`, `data/taskade/eval_dev.csv`,
+  `data/taskade/rules.md`, `data/taskade/eve_prompt.md`. Tests: live file has 0 eval mistakes outside November,
+  November has exactly the 8 demo mistakes, eval files have no label/answer columns, dollars = cents / 100 exactly,
+  under 5,000 rows and 5 MB.
+- `data/private/live_statements_logins.csv` (gitignored): same as live, 2 emails swapped to Lubo's test logins.
+
+### Lubo does in Taskade (step by step, one screen at a time)
+1. Import `live_statements.csv` as a project "Residual Statements" (types: Number for cents/usd, Select for month and
+   status, Text for the rest).
+2. Paste the EVE prompt (with the project named) -> EVE builds the app, agents, dashboard.
+3. Upload `rules.md` as knowledge to the 3 agents.
+4. Check the dashboard numbers against `starrocks_totals` for November (acceptance test 2 evidence).
+5. Import `eval_dev.csv` as a separate project "PayoutGuard Eval (dev)", run the Checker loop on it, export CSV.
+
+Done when: app runs, November dashboard totals equal the repo's numbers to the cent, dev export scored once
+(logged in EVAL_LOG), credits used per 45 rows measured and written down.

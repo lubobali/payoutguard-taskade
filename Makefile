@@ -1,4 +1,4 @@
-.PHONY: install check test lint export roster plant
+.PHONY: install check test lint export roster plant taskade
 install:
 	uv sync
 lint:
@@ -12,3 +12,5 @@ roster:
 	set -a; [ -f .env ] && . ./.env; set +a; uv run python export/export_roster.py
 plant:
 	uv run python export/plant_eval.py $(ARGS)
+taskade:
+	uv run python export/taskade_files.py
