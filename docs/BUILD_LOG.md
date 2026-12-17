@@ -230,7 +230,7 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   cannot see payout records, a review flow, no automatic emails, and "the access boundary applied to the data, not
   just hidden in the screens". Strong default security thinking.
 
-## #47 EVE stops on "Inspect the existing statement project" (Dec 17)
+### 47. EVE stops on "Inspect the existing statement project" (Dec 17)
 - What happened: fresh build pointed at the 3,600-row "Residual Statements" project. EVE planned fine, then failed 3 times on step 1/4 "Inspect the existing statement project": "AI Model Paused / stopped responding" (error id 01MA33KY6AVS4ZR0EEBEHEWTAE), Resume -> "Reconnecting...", reload -> "AI Connection Lost".
 - The first accidental build (no project, only rules.md) also lost connection, later, at agent setup. So it is either EVE choking on a big project (694 KB, 26 columns) or a flaky AI service today, or both.
 - Fix to try: tell EVE the column list and NOT to read the rows; or build on a small sample project first and point the app at the full one after.
