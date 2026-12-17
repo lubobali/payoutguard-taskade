@@ -228,3 +228,7 @@ __marimo__/
 !.env.example
 data/private/
 *.local.csv
+
+# reproducible, large: make export
+data/statement_lines.csv
+data/*.tmp

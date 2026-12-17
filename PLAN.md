@@ -121,3 +121,55 @@ residual_cents, split_bps, expected_commission_cents, paid_commission_cents`
 - Duplicate flags for the same row count once. Unknown reason codes are an error, not ignored.
 
 Done when: unit tests pass, acceptance tests show as "skipped: needs step N", CI green.
+
+---
+
+## Step 2 (detailed): Export from StarRocks
+Goal: turn the StarRocks back office into ~3,900 monthly residual statements that match StarRocks to the cent,
+without changing anything in the StarRocks project.
+
+### What the research found (local `pennyperfect-sr`, Dec 17)
+- 13 months (2025-12 to 2026-12) x 5,000 merchants = 65,000 merchant-month rows, 300 agents, 3 processors.
+  -> **300 x 13 = 3,900 statements.** 2026-12 is the "month being closed" in the demo; the other 12 are history.
+- Commission is computed **per merchant row**, rounded half away from zero, then summed per agent:
+  `commission = (residual * split_bps * 2 + 10000) DIV 20000`. So expected = SUM(per-merchant commission),
+  **not** ROUND(SUM(residual) x split). Using the wrong rule makes honest rows look a few cents off (false alarms).
+- Split cannot be derived from the money: commission / residual gave the wrong split for 46 of 3,900 agent-months.
+- The finance user `finance_demo` (role `pp_finance`) can SELECT only 3 secure views (`pp_secure.sv_fin_*`), every
+  read is audited. It can NOT see `dim_agent` (split %, email).
+- The StarRocks project has a health check with an allow-list of user names and a privilege baseline.
+  **Creating a new `payoutguard_ro` user would trip it.** So we create nothing there.
+- Agent emails use `agents.pennyperfect.example` (reserved `.example` domain), not `example.com`.
+
+### Decisions
+1. **Money comes from `finance_demo` + `pp_secure.sv_fin_earnings`**: least privilege, audited, zero changes to StarRocks.
+   The password lives only in our `.env` (Lubo copies it; Claude never reads it).
+2. **Agent contracts (name, split_bps) are a separate roster**, like a real company where contracts live in HR/CRM,
+   not the warehouse. One-time export by the DBA (`pp_dba`) to `data/agent_roster.csv`. In Taskade this becomes the
+   "Agent Contracts" project the AI checks against.
+3. **Two independent totals must agree**: StarRocks computes grand totals in SQL (`data/starrocks_totals.json`);
+   Python sums the statements. Acceptance test 2 and a unit test compare them to the cent.
+4. Contract change: allow reserved fictional domains (`example.com`, `*.example`). Real test logins for Step 5 are
+   mapped outside the repo.
+5. Code-level read-only guard: the exporter refuses any SQL that is not a single SELECT, even with a read-only user.
+
+### Files
+- `src/payoutguard/starrocks.py`: connect (pymysql, from Settings), `run_select(sql)` with the SELECT-only guard.
+- `src/payoutguard/statements.py`: pure function `build_statements(lines, roster)` -> statement rows (contract columns).
+  `expected = paid = SUM(per-merchant commission)`; merchant_count, txn_count, sales, net, residual summed.
+- `export/export_statements.py` (`make export`): writes `data/statements.csv`, `data/starrocks_totals.json`,
+  `data/statement_lines.csv` (65K merchant rows, gitignored, reproducible; Step 3 needs it for `missing_merchant`).
+- `export/export_roster.py` (`make roster`, run once by the DBA): writes `data/agent_roster.csv`.
+
+### Tests (first)
+- Unit (CI): SELECT-only guard (rejects INSERT, GRANT, `;` second statement, comments hiding a write);
+  `build_statements` on hand-made lines (sums, per-merchant rounding kept, negative residual, agent with 1 merchant,
+  agent missing from roster = error); totals cross-check; output passes `validate_statements`.
+- Integration (marked `starrocks`, skipped in CI, run with `make export`): real export has 3,900 statements,
+  300 agents, 13 months, and Python totals == StarRocks totals to the cent.
+- Acceptance tests 2 (StarRocks half) and "statements match contract" stop skipping.
+
+- Before/after: run the StarRocks project's own health check (`uv run python -m health --no-write`) before and after
+  the export; results must be identical (proof we changed nothing there).
+
+Done when: unit + integration pass, the two totals match to the cent, nothing changed in StarRocks, CI green.

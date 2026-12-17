@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from payoutguard.contract import _FICTIONAL_EMAIL
 from payoutguard.evals import load_csv_pairs, passes, score
 
 pytestmark = pytest.mark.acceptance
@@ -110,7 +111,7 @@ def test_6_no_card_numbers_or_real_emails_in_repo():
         problems += [
             f"{path.name}: {m.group(0)}"
             for m in _EMAIL.finditer(text)
-            if not m.group(0).lower().endswith(_ALLOWED_EMAIL)
+            if not (m.group(0).lower().endswith(_ALLOWED_EMAIL) or _FICTIONAL_EMAIL.match(m.group(0)))
         ]
     assert problems == []
 

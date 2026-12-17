@@ -41,6 +41,10 @@ class Settings:
     def has_webhook_token(self) -> bool:
         return bool(self._webhook_token) and self._webhook_token.lower() not in _PLACEHOLDERS
 
+    @property
+    def starrocks_password(self) -> str | None:
+        return self._starrocks_password
+
     def webhook_auth_header(self) -> dict[str, str]:
         if not self.has_webhook_token:
             raise RuntimeError("TASKADE_WEBHOOK_TOKEN is not set")

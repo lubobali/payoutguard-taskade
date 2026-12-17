@@ -42,6 +42,7 @@ REASONS: frozenset[str] = frozenset(
 )
 
 _INT = re.compile(r"^-?\d+$")
+_FICTIONAL_EMAIL = re.compile(r"^[\w.+-]+@((example\.com)|([\w-]+\.)*example)$", re.I)
 _MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -60,8 +61,10 @@ def _row_problems(i: int, row: Mapping[str, str]) -> list[str]:
     ]
     if not _MONTH.match(str(row["month"]).strip()):
         problems.append(f"row {i}: month must be YYYY-MM, got {row['month']!r}")
-    if not str(row["agent_email"]).strip().lower().endswith("@example.com"):
-        problems.append(f"row {i}: agent_email must use example.com (fictional data only)")
+    if not _FICTIONAL_EMAIL.match(str(row["agent_email"]).strip()):
+        problems.append(
+            f"row {i}: agent_email must use example.com or a .example domain (fictional data only)"
+        )
     split = str(row["split_bps"]).strip()
     if _INT.match(split) and not 0 <= int(split) <= 10_000:
         problems.append(f"row {i}: split_bps must be 0..10000, got {split}")

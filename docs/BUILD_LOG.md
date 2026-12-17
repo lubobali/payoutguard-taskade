@@ -51,3 +51,37 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   `tail` (success), so the commit and push still happened. CI went red, which is how we saw it.
 - **Fix:** run checks without piping before committing (`make check && git commit`), or `set -o pipefail`.
   CI caught it, which is exactly why CI exists, but the local gate should have stopped it first.
+
+## Step 2 research (Dec 17 2026)
+
+### 10. Commission is rounded per merchant, not per agent (assumption, would have caused false alarms)
+- StarRocks rounds each merchant's commission half away from zero, then sums. Rounding the agent total instead gives
+  a few cents difference on many honest rows. The AI and our checks must use the same rule as the source system,
+  or the demo "finds" mistakes that are not there.
+
+### 11. Do not reverse-engineer contract terms from money (assumption)
+- Deriving split % as commission / residual was wrong for 46 of 3,900 agent-months (rounding). Contract terms come
+  from the contract roster, never from the payout itself.
+
+### 12. Creating a "read-only user" would have broken the other project (design)
+- The StarRocks project has a health check with a user allow-list and a privilege baseline. A new user would trip it.
+  We reuse the existing audited `finance_demo` user (3 secure views only) and change nothing there.
+
+### 13. "Fictional email" rule was too narrow (assumption)
+- StarRocks uses `agents.pennyperfect.example` (the reserved `.example` domain). The contract now allows reserved
+  fictional domains, not only `example.com`.
+
+## Step 2 build (Dec 17 2026)
+
+### 14. The other project's health check was already red before we started (pre-existing)
+- StarRocks health check before our export: `S1 fail, 309 privilege differences` (stale baseline in that project),
+  `Q3 warn` (no AI traffic). Not caused by us. Our rule: the same check after our export must show the same numbers.
+  We do not fix the other project from this one (isolation).
+
+### 15. The privacy scan and the contract disagreed about what "fictional email" means (bug)
+- After allowing `.example` domains in the contract, the scan still flagged them. Both now use the same rule
+  (`_FICTIONAL_EMAIL`), and a lookalike like `example.com.evil.io` is rejected by both (tested).
+
+### 16. Export refuses to write if totals differ by even 1 cent (design)
+- Python sums the statements, StarRocks sums in SQL. Any difference stops the export before a file is written
+  (atomic write via temp file + rename), tested with a 1-cent mismatch.

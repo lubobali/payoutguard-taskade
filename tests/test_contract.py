@@ -84,3 +84,12 @@ def test_reports_every_problem_at_once():
 
 def test_columns_order_is_stable():
     assert COLUMNS[0] == "statement_id" and COLUMNS[-1] == "paid_commission_cents"
+
+
+def test_reserved_example_domain_allowed():
+    validate_statements([row(agent_email="agent0054@agents.pennyperfect.example")])
+
+
+def test_lookalike_domain_rejected():
+    with pytest.raises(ContractError, match="agent_email"):
+        validate_statements([row(agent_email="x@example.com." + "evil.io")])
