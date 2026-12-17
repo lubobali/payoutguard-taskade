@@ -21,8 +21,8 @@ finance checks spreadsheets by hand.
 ## Order of work (senior order: safety and tests before features)
 | # | Step | Done when |
 |---|---|---|
-| 0 | **Foundations**: repo layout, uv, ruff, pytest, pre-commit, secret scanning, CI, security rules | CI green on main, secret scan passes, `make check` runs everything |
-| 1 | **Acceptance tests + eval harness first (TDD)**: write the tests that define "done" before any feature | Tests exist and fail for the right reason (nothing built yet) |
+| 0 ✅ | **Foundations**: repo layout, uv, ruff, pytest, pre-commit, secret scanning, CI, security rules | CI green on main, secret scan passes, `make check` runs everything |
+| 1 ✅ | **Acceptance tests + eval harness first (TDD)**: write the tests that define "done" before any feature | Tests exist and fail for the right reason (nothing built yet) |
 | 2 | **Data export** from StarRocks (read-only user) -> monthly residual CSV, with schema checks | Export tests pass; totals match StarRocks to the cent |
 | 3 | **Plant known mistakes** + `answer_key.csv` (fixed seed, reproducible) | Planting tests pass; every planted row is in the key |
 | 4 | **Build the Taskade app** with EVE: projects, dashboard, 3 agents, rules doc as knowledge | App runs in a "PayoutGuard (dev)" copy |
@@ -75,3 +75,49 @@ Tests first (`tests/test_config.py`):
 - a token that looks like a placeholder ("changeme", empty) is reported as not set
 
 Done when: `make check` passes locally and CI is green on main.
+
+---
+
+## Step 1 (detailed): Acceptance tests + eval harness first (TDD)
+Goal: lock down what "done" means and how we score the AI, before any feature exists.
+
+### What StarRocks really has (checked Dec 17, local container `pennyperfect-sr`)
+- `pennyperfect.mv_residual_commission`: 65,000 rows (month x processor x merchant x agent), 300 agents.
+  Money columns are integer **cents**: sales, refunds, chargebacks, merchant_fee, processor_cost, net, residual, commission.
+- `pennyperfect.dim_agent`: agent_id, agent_name, agent_email, commission_split_bps, status.
+
+### Data contract: one "residual statement" per agent per month (~300 x 12 = 3,600 rows)
+`statement_id, agent_id, agent_name, agent_email, month, merchant_count, txn_count, sales_cents, net_cents,
+residual_cents, split_bps, expected_commission_cents, paid_commission_cents`
+- All money is integer cents, never float (no rounding drift). Shown as dollars only in the app.
+- `expected_commission_cents` = what the contract says. `paid_commission_cents` = what was actually paid
+  (equal unless a mistake was planted). The AI must find the rows where they differ and say why.
+
+### Mistake types (reason codes used everywhere: planter, answer key, AI flags, scorer)
+| code | what happened |
+|---|---|
+| `wrong_split` | paid with a different split % than the agent's contract |
+| `missing_merchant` | one merchant left out of the agent's book that month |
+| `duplicate_chargeback` | a chargeback was deducted twice |
+| `unlisted_fee` | a flat fee not in the contract was deducted |
+| `rounding` | off by 1-2 cents |
+| `overpaid` | agent was paid more than the contract says |
+
+### Files (tests written first, then code)
+- `src/payoutguard/contract.py`: the column list, reason codes, and `validate_statements(rows)` (required columns,
+  integer cents, unique statement_id, known reason codes).
+- `src/payoutguard/evals.py`: `score(answer_key, flags)` -> recall, precision, reason accuracy, list of missed rows,
+  list of false alarms. `passes(result, min_recall=1.0, max_false_alarms=0)`.
+- `evals/score.py` (CLI): `uv run python evals/score.py answer_key.csv flags.csv` prints a report, exit 1 if it fails.
+- `tests/test_contract.py`, `tests/test_evals.py`: unit tests with tiny hand-made examples (CI).
+- `tests/acceptance/`: the 6 acceptance tests from the top of this plan, written now. Each one checks a real
+  artifact (export file, answer key, flags exported from Taskade, access-test log). Until that artifact exists the
+  test is **skipped with the step number that unlocks it**, so CI stays green and the list shows what is left.
+
+### Scorer rules (decided now so nobody can move the goalposts later)
+- Match on `statement_id`. A flag on a clean row = false alarm. A planted row with no flag = miss.
+- Recall must be 100%, false alarms must be 0. Reason accuracy is reported (target 100%, a wrong reason is a finding
+  for FIELD_NOTES, not a silent pass).
+- Duplicate flags for the same row count once. Unknown reason codes are an error, not ignored.
+
+Done when: unit tests pass, acceptance tests show as "skipped: needs step N", CI green.

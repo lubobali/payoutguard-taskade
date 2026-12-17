@@ -20,7 +20,8 @@ packages = ["src/payoutguard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers -rs"
+markers = ["acceptance: end-to-end definition of done (skips until its step exists)"]
 
 [tool.ruff]
 line-length = 110
