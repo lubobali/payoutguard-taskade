@@ -92,7 +92,9 @@ def test_rules_and_prompt_mention_every_reason_and_the_safety_rules():
         assert label in rules
     for must in ("never do arithmetic", "own rows", "approval", "no_error"):
         assert must in rules.lower()
-    assert "Residual Statements" in prompt and "agent_email" in prompt and "approval" in prompt.lower()
+    assert "November 2026 Close" in prompt and "Monthly Totals" in prompt and "approval" in prompt.lower()
+    assert all(c in prompt for c in LIVE_COLUMNS)  # the prompt lists every column EVE gets
+    assert "do not create sample data" in prompt
 
 
 def test_close_month_file_is_only_november_with_the_demo_mistakes():
