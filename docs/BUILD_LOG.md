@@ -45,3 +45,9 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 
 ### 8. Small tooling surprise (bug)
 - `gitleaks detect -q` is not a valid flag (v8). Use `--redact` and read the last line.
+
+### 9. A pipe hid a failing check and a broken commit got pushed (bug)
+- **What:** I ran `make check | tail -1 && git commit && git push`. Lint failed, but the pipe returned the exit code of
+  `tail` (success), so the commit and push still happened. CI went red, which is how we saw it.
+- **Fix:** run checks without piping before committing (`make check && git commit`), or `set -o pipefail`.
+  CI caught it, which is exactly why CI exists, but the local gate should have stopped it first.
