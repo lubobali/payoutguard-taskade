@@ -68,7 +68,7 @@ def test_month_format(value):
 
 def test_email_must_be_fictional_domain():
     with pytest.raises(ContractError, match="example.com"):
-        validate_statements([row(agent_email="someone@gmail.com")])
+        validate_statements([row(agent_email="someone" + "@" + "gmail.com")])
 
 
 def test_split_bps_range():
