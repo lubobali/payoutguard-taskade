@@ -93,3 +93,25 @@ def test_rules_and_prompt_mention_every_reason_and_the_safety_rules():
     for must in ("never do arithmetic", "own rows", "approval", "no_error"):
         assert must in rules.lower()
     assert "Residual Statements" in prompt and "agent_email" in prompt and "approval" in prompt.lower()
+
+
+def test_close_month_file_is_only_november_with_the_demo_mistakes():
+    close = rows("close_2026-11.csv")
+    assert len(close) == 300 and list(close[0]) == list(LIVE_COLUMNS)
+    assert {r["month"] for r in close} == {"2026-11"}
+    live_nov = [r for r in rows("live_statements.csv") if r["month"] == "2026-11"]
+    assert close == live_nov  # same rows, same numbers, nothing rebuilt
+    assert sum(r["check_status"] == "mismatch" for r in close) == 8
+
+
+def test_monthly_totals_match_the_live_rows_to_the_cent():
+    totals = rows("monthly_totals.csv")
+    live = rows("live_statements.csv")
+    assert [t["month"] for t in totals] == sorted({r["month"] for r in live})
+    for t in totals:
+        month = [r for r in live if r["month"] == t["month"]]
+        assert int(t["statements"]) == len(month)
+        assert int(t["mismatches"]) == sum(r["check_status"] == "mismatch" for r in month)
+        for c in ("sales", "residual", "expected_commission", "paid_commission", "owed"):
+            assert Decimal(t[f"{c}_usd"]) == sum(Decimal(r[f"{c}_usd"]) for r in month), (t["month"], c)
+        assert t["era"] == month[0]["era"]

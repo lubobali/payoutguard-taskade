@@ -98,6 +98,25 @@ def _csv(columns, rows) -> str:
     return buf.getvalue()
 
 
+TOTAL_COLUMNS = (
+    "month", "era", "statements", "mismatches", "sales_usd", "residual_usd",
+    "expected_commission_usd", "paid_commission_usd", "owed_usd",
+)  # fmt: skip
+SUMMED = ("sales", "residual", "expected_commission", "paid_commission", "owed")
+
+
+def _monthly_totals(live: list[dict]) -> list[dict]:
+    out = []
+    for month in sorted({r["month"] for r in live}):
+        rows = [r for r in live if r["month"] == month]
+        t = {"month": month, "era": rows[0]["era"], "statements": str(len(rows))}
+        t["mismatches"] = str(sum(r["check_status"] == "mismatch" for r in rows))
+        for c in SUMMED:
+            t[f"{c}_usd"] = str(sum((Decimal(r[f"{c}_usd"]) for r in rows), Decimal("0.00")))
+        out.append(t)
+    return out
+
+
 def _read(path: Path) -> list[dict]:
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
@@ -130,6 +149,8 @@ def build_all(data: Path, seed: int) -> dict[str, str]:
 
     return {
         "live_statements.csv": _csv(LIVE_COLUMNS, live),
+        f"close_{DEMO_MONTH}.csv": _csv(LIVE_COLUMNS, [r for r in live if r["month"] == DEMO_MONTH]),
+        "monthly_totals.csv": _csv(TOTAL_COLUMNS, _monthly_totals(live)),
         "eval_dev.csv": _csv(EVAL_COLUMNS, eval_dev),
         "rules.md": (ROOT / "taskade" / "rules.md").read_text(),
         "eve_prompt.md": (ROOT / "taskade" / "eve_prompt.md").read_text(),
