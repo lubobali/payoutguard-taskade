@@ -283,3 +283,27 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   is now a month-end close, the test now slices StarRocks to the close month. Paid is checked against the close
   file on purpose, because the planted mistakes live there.
 - The app shows its own honest banner: role-based hiding is not data-level privacy. Step 5 fixes that.
+
+### 52. Step 5a done: each agent sees only their own row, enforced by Taskade, not the page (Dec 18)
+- Result (data/evidence/access_test.json, acceptance test 3 green): Sofia sees only ST-2026-11-0054, Kofi only
+  ST-2026-11-0055 (both match the repo to the cent), an outsider Member sees "No statement is linked to your
+  account", and the finance Admin still sees the full close ($3,733,159.93 paid, 8 mismatches).
+- Mechanism: Publish -> More options -> Private entries. Row scoping ON, "November 2026 Close" = Private on owner
+  field `owner` (exact match on the signed-in OIDC subject), "Monthly Totals" = Shared read-only, "Admins see every
+  row" ON. Same idea as StarRocks sql/08_security.sql (current_user() -> dim_agent.db_user, unknown -> 0 rows).
+- Catch: app users' account IDs (OIDC subject, e.g. user:<uuid>) are shown NOWHERE in Taskade's App users panel.
+  EVE refused to guess them (good). Our fix: a "Your account ID" box on the agent's own portal, read by the signed-in
+  agent, then given to EVE. This is also how real portals link accounts.
+- Catch: the first "Your account ID" build rendered nothing (hidden when empty). Asked EVE to show the reason
+  instead of hiding; second build showed the ID.
+- Catch: the "Admins see every row" switch is not under App settings -> Security. It is under Publish -> More
+  options -> Private entries. EVE could not flip it itself and asked a human to.
+- Catch: Gmail threads all invite / reset emails from the app into ONE conversation, so the user kept opening the
+  finance link. Search `to:yourname+sofia@gmail.com` and take the newest message. Also: one browser holds one app
+  login at a time, and Chrome's "Update password?" popup looks like an error but is not; the green check in App
+  users is the truth (it can lag a minute).
+- Catch: after "Update", the live site served the old page for about a minute.
+- Cost: today 9,400 of the 10,000 daily credits, almost all on 4 EVE turns for this step (the owner-scoping turn
+  alone took the bar from ~30% to 94%). Agent checks and logins cost nothing.
+- Known gaps: Agent Support chat is still rules-only (EVE: the chat cannot get a trusted per-user statement
+  context), so the "I think I was underpaid" test is not statement-aware yet. Dashboard banner text is stale.

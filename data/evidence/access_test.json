@@ -1,0 +1,40 @@
+{
+  "source": "Live Taskade app, Agent portal (/agent), each login signed in by the user; page text read by Claude in Chrome",
+  "url": "https://payout-close-portal.taskade.app/agent",
+  "tested_at": "2026-12-18T09:40:00-06:00",
+  "mechanism": "Taskade Private entries: row scoping ON; 'November 2026 Close' = Private, owner field 'owner' (exact match on the signed-in OIDC subject); 'Monthly Totals' = Shared read-only; 'Admins see every row' ON",
+  "same_design_as": "StarRocks sql/08_security.sql: current_user() -> dim_agent.db_user, unknown user -> 0 rows",
+  "agents": [
+    {
+      "login": "sofia test login (Member)",
+      "agent_id": 54,
+      "rows_seen": 1,
+      "agent_ids_seen": [54],
+      "statement_ids_seen": ["ST-2026-11-0054"],
+      "shown": {"expected": "$423,696.50", "paid": "$423,696.50", "owed": "$0.00"}
+    },
+    {
+      "login": "kofi test login (Member)",
+      "agent_id": 55,
+      "rows_seen": 1,
+      "agent_ids_seen": [55],
+      "statement_ids_seen": ["ST-2026-11-0055"],
+      "shown": {"expected": "$2,131.54", "paid": "$2,131.54", "owed": "$0.00"}
+    }
+  ],
+  "unmatched_login": {
+    "login": "outsider test login (Member, no owner row)",
+    "rows_seen": 0,
+    "message": "No statement is linked to your account."
+  },
+  "admin_login": {
+    "login": "finance test login (Admin)",
+    "dashboard_paid": "$3,733,159.93",
+    "dashboard_mismatches": 8,
+    "note": "Admin still sees the whole close after the lock, same totals as dashboard_totals.json"
+  },
+  "known_gaps": [
+    "Agent Support chat is rules-only: EVE could not give it a trusted per-user statement context, so the 'I was underpaid' test is not statement-aware yet",
+    "Dashboard banner still says row ownership is not configured (stale text)"
+  ]
+}
