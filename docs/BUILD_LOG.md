@@ -268,3 +268,18 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   agent rows to account IDs, same as StarRocks maps current_user() to dim_agent.db_user.
 - Field note / product gap: the billing overview shows the monthly number only; the daily cap that actually stops a
   build is one click deeper. Customers will think they have 48K credits and get cut off at 10K.
+
+### 51. Published privately; dashboard matches StarRocks to the cent (Dec 18)
+- Published as "Each person signs in -> Only people I add" at payout-close-portal.taskade.app.
+- Catch: app users are a SEPARATE account list from Taskade. The owner's Taskade login gets "Invalid email or
+  password" on the app. Added 3 app users by invite (finance, sofia, kofi as Gmail "+" aliases of one inbox).
+  Invite = email with a one-time set-password link; a green check appears in App users once a password is set.
+- Catch: new app users are "Member". The finance login got "This page is for admins" until the role was set to
+  Admin. Good: the role gate works, like pp_agent vs pp_finance_admin in StarRocks.
+- Dashboard (finance, Admin) shows Nov 2026: residual $9,020,697.60, expected $3,733,866.41, paid $3,733,159.93,
+  8 mismatches, underpaid $1,612.69, overpaid $906.21. All equal the StarRocks November slice (residual, expected)
+  and the close file (paid, the 8 planted mistakes). Evidence: data/evidence/dashboard_totals.json.
+- Catch in our own test: acceptance test 2 still compared to StarRocks totals for ALL 13 months. Since the app
+  is now a month-end close, the test now slices StarRocks to the close month. Paid is checked against the close
+  file on purpose, because the planted mistakes live there.
+- The app shows its own honest banner: role-based hiding is not data-level privacy. Step 5 fixes that.

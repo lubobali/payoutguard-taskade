@@ -1,0 +1,23 @@
+{
+  "source": "Read by eye from the live Taskade dashboard, Close dashboard page",
+  "url": "https://payout-close-portal.taskade.app/",
+  "read_at": "2026-12-18T08:10:00-06:00",
+  "signed_in_as": "finance test login (app role Admin)",
+  "month": "2026-11",
+  "statements": 300,
+  "residual_cents": 902069760,
+  "expected_commission_cents": 373386641,
+  "paid_commission_cents": 373315993,
+  "mismatches": 8,
+  "underpaid_cents": 161269,
+  "overpaid_cents": 90621,
+  "shown_text": {
+    "residual": "$9,020,697.60",
+    "expected_commission": "$3,733,866.41",
+    "paid_commission": "$3,733,159.93",
+    "mismatched_statements": "8",
+    "underpaid": "$1,612.69",
+    "overpaid": "$906.21"
+  },
+  "note": "Statement count is not a tile on the dashboard; 300 = rows in the app's November 2026 Close project, read by CSV export on Dec 17."
+}

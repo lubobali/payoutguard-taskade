@@ -50,11 +50,24 @@ def test_1_ai_catches_every_planted_mistake_and_no_false_alarms():
 
 
 # 2. Dashboard totals equal StarRocks totals to the cent.
+# The app shows only the close month (finance closes last month to pay commissions), so the
+# StarRocks side is the same month sliced from the export. Paid differs from StarRocks on
+# purpose: the planted mistakes live there, so paid + mistakes are checked against the close file.
 def test_2_dashboard_totals_match_starrocks_to_the_cent():
-    expected = read_json(STARROCKS_TOTALS, 2)
     shown = read_json(DASHBOARD_TOTALS, 4)
-    for k in ("statements", "residual_cents", "paid_commission_cents"):
-        assert shown[k] == expected[k], k
+    month = shown["month"]
+    sr = [r for r in csv.DictReader(need(STATEMENTS, 2).open()) if r["month"].startswith(month)]
+    assert sr, f"no StarRocks rows for {month}"
+    assert shown["statements"] == len(sr)
+    for k in ("residual_cents", "expected_commission_cents"):
+        assert shown[k] == sum(int(r[k]) for r in sr), k
+
+    close = list(csv.DictReader(need(DATA / "taskade" / f"close_{month}.csv", 4).open()))
+    owed = [int(r["owed_cents"]) for r in close]
+    assert shown["paid_commission_cents"] == sum(int(r["paid_commission_cents"]) for r in close)
+    assert shown["mismatches"] == sum(r["check_status"] == "mismatch" for r in close)
+    assert shown["underpaid_cents"] == sum(o for o in owed if o > 0)
+    assert shown["overpaid_cents"] == -sum(o for o in owed if o < 0)
 
 
 # 3. Agent A cannot see Agent B; a login with no match sees nothing.
