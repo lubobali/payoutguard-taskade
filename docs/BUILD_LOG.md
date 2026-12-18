@@ -256,3 +256,15 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   to its ledger, and flagged on its own that filtering by agent_email in the page is not data-level isolation.
 - Field note / product gap: the home prompt box lets you name Home projects, but the built app cannot see them, and
   nothing in the UI says so. Customers will hit this on day one.
+
+### 50. Pro has a hidden DAILY cap: 10,000 credits/day (Dec 17)
+- Billing overview said "48,770 AI credits left" (monthly 50,000). But Usage page: "Today 100% used, 0 of 10,000
+  plan credits left, resets at midnight". Build stopped at step 3/4 (pages) with "Today's AI credits are used up".
+- Tonight's 4 builds + retries used ~11,900 credits (monthly now 38,130 of 50,000). The stalled builds and the
+  "Try Again (stronger model)" retry burned most of it. I had estimated ~1,000-1,500 per build: wrong.
+- Options: wait for midnight (free) or turn on credit packs ($20 for 45,000). Credit packs are only used past the
+  daily pace if that toggle is on.
+- Also #50b: server-side owner check uses the signed-in account ID, not an email column (EVE). Step 5 must map
+  agent rows to account IDs, same as StarRocks maps current_user() to dim_agent.db_user.
+- Field note / product gap: the billing overview shows the monthly number only; the daily cap that actually stops a
+  build is one click deeper. Customers will think they have 48K credits and get cut off at 10K.
