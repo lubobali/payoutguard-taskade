@@ -32,6 +32,7 @@ class EvalResult:
     wrong_amount: list[tuple[str, int, int | None]] = field(default_factory=list)
     traps: int = 0
     traps_quiet: int = 0
+    unanswered_traps: list[str] = field(default_factory=list)
 
     @property
     def recall(self) -> float:
@@ -113,7 +114,8 @@ def score(answer_key: Mapping[str, str | KeyRow], answers: Iterable[tuple]) -> E
         wrong_reason=wrong_reason,
         wrong_amount=wrong_amount,
         traps=len(traps),
-        traps_quiet=len(traps - flagged),
+        traps_quiet=len((traps & set(reasons)) - flagged),
+        unanswered_traps=sorted(traps - set(reasons)),
     )
 
 
@@ -176,7 +178,7 @@ def load_trap_types(path: str | Path) -> dict[str, str]:
 
 
 def trap_split(r: EvalResult, trap_types: Mapping[str, str]) -> dict[str, tuple[int, int]]:
-    loud = set(r.false_alarms)
+    loud = set(r.false_alarms) | set(r.unanswered_traps)
     out: dict[str, tuple[int, int]] = {}
     for sid, kind in sorted(trap_types.items(), key=lambda x: x[1]):
         quiet, total = out.get(kind, (0, 0))
@@ -211,6 +213,8 @@ def report(r: EvalResult, ok: bool, trap_types: Mapping[str, str] | None = None)
         if trap_types:
             split = trap_split(r, trap_types)
             lines.append("  by type: " + ", ".join(f"{k} {q}/{n}" for k, (q, n) in split.items()))
+    if r.unanswered_traps:
+        lines.append("traps not answered: " + ", ".join(r.unanswered_traps))
     if r.missed:
         lines.append("missed: " + ", ".join(r.missed))
     if r.false_alarms:

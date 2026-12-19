@@ -350,3 +350,11 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Prompt v1 with 17 linked fields. A failed row is skipped and counts as a miss, it does not stop the run.
 - `make eval-run SET=dev` triggers it; its URL and token live in `.env` under their own names (5 new tests, 156 pass).
 - The checker agent runs on TSK-Auto (Taskade picks the model). Noted as a limit, same as the live app.
+
+## 2026-12-19 · Step 7.4: dev eval PASS 45/45 (5,850 credits)
+
+- 30/30 mistakes with the right reason and the exact amount, 15/15 traps quiet (incl. 3/3 leading questions), 0 false alarms.
+- The Taskade run stalled at 40/45 with no error. Re-triggering only did the 5 empty rows. Lesson: re-runs are cheap
+  because the flow skips answered rows.
+- Two scorer bugs fixed (tests first): the title row counted as unanswered; an unanswered trap counted as quiet.
+- Prompt v1 frozen (no tuning round needed). Next: Step 7.5/7.6, held-out test set (180 rows, about 23,400 credits).

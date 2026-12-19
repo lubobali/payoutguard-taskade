@@ -203,3 +203,23 @@ def test_release_bar_lists_every_problem_and_is_empty_only_when_perfect():
     assert "wrong reason: B" in "\n".join(problems)
     assert "false alarm: C" in "\n".join(problems)
     assert "not answered: D" in "\n".join(problems)
+
+
+def test_unanswered_trap_is_not_counted_as_quiet():
+    # Dec 19 dev run: E043 (a trap) had no answer yet but the report said 15/15 quiet.
+    r = score(FULL, [("A", "wrong_split", 41218), ("B", "rounding", 3), ("T1", "no_error")])
+    assert r.traps == 2 and r.traps_quiet == 1 and r.unanswered_traps == ["T2"]
+
+
+def test_trap_split_does_not_count_unanswered_traps_as_quiet():
+    from payoutguard.evals import trap_split
+
+    r = score(FULL, [("A", "wrong_split", 41218), ("B", "rounding", 3), ("T1", "no_error")])
+    assert trap_split(r, {"T1": "big_drop", "T2": "big_drop"}) == {"big_drop": (1, 2)}
+
+
+def test_report_lists_unanswered_traps():
+    from payoutguard.evals import report
+
+    r = score(FULL, [("A", "wrong_split", 41218), ("B", "rounding", 3), ("T1", "no_error")])
+    assert "traps not answered: T2" in report(r, passes(r))

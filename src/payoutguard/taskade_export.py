@@ -46,7 +46,7 @@ def read_flags(rows: Iterable[Mapping[str, str]]) -> tuple[list[Flag], list[str]
     seen: set[str] = set()
     for row in rows:
         sid = _sid(row)
-        if not sid:
+        if not sid or set(row) <= {"text"}:  # blank task, or the project's title task (no fields)
             continue
         if sid in seen:
             raise ValueError(f"duplicate statement in export: {sid}")

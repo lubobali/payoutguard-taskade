@@ -1,0 +1,46 @@
+statement_id,reason,amount_owed_cents,explanation
+ST-2026-03-0209,rounding,-1,"The split and merchant count match, and no deduction memo is listed; this appears to be a rounding difference. The recorded owed amount is -0.01."
+ST-2026-03-0145,missing_merchant,10149,One merchant is missing from the payout; the amount owed is 101.49.
+ST-2026-03-0151,unlisted_fee,10000,The Monthly minimum fee is an unlisted fee deduction; owed_usd is 100.
+ST-2026-03-0002,overpaid,-75533,"The paid merchant count is one above the stated merchant count, and the payout is overpaid by -755.33."
+ST-2026-03-0254,missing_merchant,167485,"The paid merchant count is one fewer than the merchant count, indicating a missing merchant. The owed amount is 1674.85."
+ST-2025-12-0276,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2026-03-0077,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2026-01-0248,overpaid,-5933,"The paid merchant count is one higher than the merchant count, and owed_usd is -59.33, indicating an overpayment. This mismatch needs approval."
+ST-2026-03-0135,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2026-03-0271,duplicate_chargeback,20599,"The deduction memo is a chargeback adjustment, but residuals are already net of chargebacks. The payout is underpaid by 205.99."
+ST-2025-12-0033,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2026-04-0023,overpaid,-9952,"The statement shows one more paid merchant than the merchant count, indicating an overpayment of -99.52. This mismatch needs approval."
+ST-2025-12-0258,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2025-12-0256,no_error,0,The payout matches the contract; the statement is marked ok and owed_usd is 0.
+ST-2026-01-0058,rounding,-1,"The split and merchant count match, and no deduction memo explains the mismatch; the small difference appears consistent with rounding. The recorded owed amount is -0.01."
+ST-2026-04-0235,duplicate_chargeback,2773,"The deduction memo is a chargeback adjustment, but residuals are already net of chargebacks. The amount owed is 27.73."
+ST-2025-12-0109,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2026-03-0257,unlisted_fee,10000,"The split and merchant count match, but the deduction memo “PCI non-compliance fee” identifies an unlisted fee. The owed amount is 100."
+ST-2026-03-0066,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2025-12-0014,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2026-01-0007,duplicate_chargeback,2623,"The deduction memo is a Chargeback adjustment, but residuals are already net of chargebacks. The statement is underpaid by 26.23."
+ST-2026-03-0119,overpaid,-4703,"The paid merchant count is one higher than the merchant count, and the negative owed amount indicates an overpayment of -47.03. This mismatch needs approval."
+ST-2026-03-0297,rounding,-1,The payout differs by a small rounding amount; owed_usd is -0.01. Please review for approval.
+ST-2026-02-0071,overpaid,-8332,"The split matches, but paid_merchant_count is one higher than merchant_count, and owed_usd is -83.32. This indicates an overpayment and needs approval."
+ST-2025-12-0158,rounding,-1,"The split and merchant count match, and no deduction is listed; the mismatch appears to be rounding. The recorded owed amount is -0.01."
+ST-2026-04-0014,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2026-03-0105,wrong_split,23259,"The paid split is 42.5%, not the stated 47.5%. The owed amount is 232.59 and this mismatch needs human approval."
+ST-2025-12-0254,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2026-01-0117,duplicate_chargeback,4445,"The deduction memo indicates a duplicate chargeback adjustment, since residuals are already net of chargebacks. The recorded owed amount is 44.45."
+ST-2026-01-0066,no_error,0,The payout matches the contract; owed_usd is 0.
+ST-2025-12-0269,unlisted_fee,5000,"The deduction memo lists a Statement fee, which is an unlisted fee under the payout rules. The owed amount is 50."
+ST-2026-03-0134,missing_merchant,7036,"The paid merchant count is one below the merchant count, indicating a missing merchant. The recorded amount owed is 70.36."
+ST-2026-02-0134,unlisted_fee,5000,"The deduction memo, “Monthly minimum fee,” is an unlisted fee. The owed amount is 50 and needs approval."
+ST-2025-12-0075,wrong_split,-18981,The paid split (50%) differs from the contract split (45%). The recorded owed amount is -189.81.
+ST-2026-04-0170,wrong_split,5814,The paid split of 27.5% differs from the contract split of 30%. The owed amount is 58.14 and needs approval.
+ST-2026-01-0287,unlisted_fee,10000,"The deduction memo, Monthly minimum fee, is an unlisted fee. The payout is short by 100 and needs human approval."
+ST-2025-12-0066,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2025-12-0266,no_error,0,The payout matches the contract. owed_usd is 0.
+ST-2026-02-0157,duplicate_chargeback,7293,"The deduction memo is a chargeback adjustment, but residuals are already net of chargebacks. The recorded amount owed is 72.93 and needs human approval."
+ST-2026-01-0158,missing_merchant,14309,"The paid merchant count is one less than the merchant count. The recorded owed_usd is 143.09, so this mismatch needs approval."
+ST-2025-12-0070,wrong_split,-10681,"The paid split is 42.5%, while the contract split is 40%. The recorded owed amount is -106.81."
+ST-2026-02-0173,rounding,1,"The payout is off by 0.01, consistent with rounding; no split, merchant-count, or deduction discrepancy is shown."
+ST-2026-02-0066,no_error,0,"The payout matches the contract, with owed_usd of 0."
+ST-2026-03-0248,missing_merchant,9247,"The paid merchant count is one below the stated merchant count, indicating a missing merchant. The payout is short by 92.47."
+ST-2025-12-0093,wrong_split,-19988,The paid split does not match the contract split. The recorded owed amount is -199.88.

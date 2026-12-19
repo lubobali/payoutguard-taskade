@@ -82,3 +82,9 @@ def test_written_flags_load_back_into_the_scorer_exactly(tmp_path):
         ("ST-2026-11-0035", "missing_merchant", 22857),
         ("ST-2026-11-0140", "overpaid", -51106),
     ]
+
+
+def test_project_title_row_without_any_fields_is_not_counted_as_unanswered():
+    # listTasks returns the project's root title task with text only, no custom fields.
+    flags, unanswered = read_flags([{"text": "PayoutGuard Eval (dev)"}, row()])
+    assert len(flags) == 1 and unanswered == []
