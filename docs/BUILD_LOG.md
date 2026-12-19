@@ -299,7 +299,7 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Catch: the "Admins see every row" switch is not under App settings -> Security. It is under Publish -> More
   options -> Private entries. EVE could not flip it itself and asked a human to.
 - Catch: Gmail threads all invite / reset emails from the app into ONE conversation, so the user kept opening the
-  finance link. Search `to:yourname+sofia@gmail.com` and take the newest message. Also: one browser holds one app
+  finance link. Search for the `+sofia` alias address and take the newest message. Also: one browser holds one app
   login at a time, and Chrome's "Update password?" popup looks like an error but is not; the green check in App
   users is the truth (it can lag a minute).
 - Catch: after "Update", the live site served the old page for about a minute.
