@@ -512,3 +512,12 @@ Left: 22,760 this month (resets Jan 17) + 45,000 pack = 67,760. Enough, with mar
 - Agent model: **TSK-Auto** (Taskade router). Same as live, so the eval measures what users get. Limit: the router may pick different models on different days; logged in EVAL_LOG.
 - Code: `make eval-run SET=dev|test` posts to TASKADE_EVAL_WEBHOOK_URL only, never falls back to the live flow (tests).
 - For the test set: switch Find + Write project to PayoutGuard Eval (test) after import (Step 7.6).
+
+### ✅ Step 7.6 Held-out test (Dec 19, 23,280 credits)
+- Imported "PayoutGuard Eval (test)" (cd6NXooeGAKYTWjR), switched Find + Write, re-linked the 17 prompt fields
+  (they still pointed at dev field IDs).
+- PASS 180/180: 120/120 caught with right reason + exact amount, 60/60 traps quiet. Acceptance test 1 passes.
+- Runs stop after ~34 rows; re-trigger resumes on empty rows (6 webhook calls).
+
+### ✅ Step 7.7 Logs + README eval table (Dec 19)
+- EVAL_LOG, BUILD_LOG (#53, #54), README results table. Next: Step 8.

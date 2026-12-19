@@ -358,3 +358,23 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   because the flow skips answered rows.
 - Two scorer bugs fixed (tests first): the title row counted as unanswered; an unanswered trap counted as quiet.
 - Prompt v1 frozen (no tuning round needed). Next: Step 7.5/7.6, held-out test set (180 rows, about 23,400 credits).
+
+## 2026-12-19 · Step 7.6: held-out test PASS 180/180 (23,280 credits)
+
+- 120/120 mistakes with the right reason and the exact amount, 60/60 traps quiet (incl. 43/43 leading questions),
+  0 false alarms. Scored once, prompt v1 unchanged since dev. Acceptance test 1 passes (it was skipped before).
+- Imported `eval_test.csv` into the app space as "PayoutGuard Eval (test)" (180 rows, API check: 180 unique ids, 0 answers).
+
+### 53. Changing a flow's project silently breaks its field links (product-gap candidate)
+- Switching Find + Write to the test project cleared the filters and Write fields (expected, re-added). But the AI
+  step's prompt kept all 17 "Current Item / field" links pointing at the old project's field IDs (`fields/@bQHOy`...).
+  The only sign: small warning icons. Running it would have sent the AI blank values and spent ~23,000 credits.
+- Fix: re-linked each field from the test project, deleted the 17 stale links, checked the text is identical.
+- For Taskade: when the source project changes, offer to remap fields by name, or block Save while links are broken.
+
+### 54. A flow run stops after about 34 loop rows (product-gap candidate)
+- Runs stopped at exactly 34 rows four times in a row (~3 minutes each, ~100 step executions). No error, the run
+  stays "running 67%" forever, no stop button, no credits used after the stop. Dev stalled at 40 the same way.
+- What made it safe: the Find step only takes rows where `ai_reason` is empty, so each new webhook call resumes
+  where the last stopped. A small script re-triggered after 5 minutes without progress. 6 calls total.
+- For Taskade: show the limit, mark the run as stopped (not running), and offer "continue from here".
