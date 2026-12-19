@@ -154,3 +154,37 @@ def test_report_shows_traps_amounts_and_intervals(tmp_path, capsys):
     assert main([str(k), str(a)]) == 0
     out = capsys.readouterr().out
     assert "traps stayed quiet: 1/1 (95% CI" in out and "95% CI" in out and "wrong amount" not in out
+
+
+def test_report_splits_quiet_traps_by_type(tmp_path, capsys):
+    from payoutguard.evals import load_trap_types, main
+
+    (tmp_path / "key.csv").write_text(
+        "set,statement_id,label,amount_owed_cents,trap_type\n"
+        "dev,A,wrong_split,100,\n"
+        "dev,B,no_error,0,big_drop\n"
+        "dev,C,no_error,0,leading_question\n"
+        "dev,D,no_error,0,leading_question\n"
+    )
+    (tmp_path / "ans.csv").write_text(
+        "statement_id,reason,amount_owed_cents\nA,wrong_split,100\nB,no_error,0\nC,no_error,0\nD,rounding,1\n"
+    )
+    assert load_trap_types(tmp_path / "key.csv") == {
+        "B": "big_drop",
+        "C": "leading_question",
+        "D": "leading_question",
+    }
+    assert main([str(tmp_path / "key.csv"), str(tmp_path / "ans.csv")]) == 1
+    out = capsys.readouterr().out
+    assert "big_drop 1/1" in out and "leading_question 1/2" in out
+
+
+def test_report_says_how_many_key_rows_the_ai_actually_answered(tmp_path, capsys):
+    from payoutguard.evals import main
+
+    (tmp_path / "key.csv").write_text(
+        "set,statement_id,label,amount_owed_cents,trap_type\ndev,A,wrong_split,100,\ndev,B,no_error,0,big_drop\n"
+    )
+    (tmp_path / "ans.csv").write_text("statement_id,reason,amount_owed_cents\nA,wrong_split,100\n")
+    main([str(tmp_path / "key.csv"), str(tmp_path / "ans.csv")])
+    assert "answered by the AI: 1/2 rows (traps 0/1)" in capsys.readouterr().out

@@ -151,6 +151,24 @@ def load_key(path: str | Path) -> dict[str, KeyRow]:
         }
 
 
+def load_trap_types(path: str | Path) -> dict[str, str]:
+    with open(path, newline="") as f:
+        return {
+            r["statement_id"].strip(): r["trap_type"].strip()
+            for r in csv.DictReader(f)
+            if (r.get("trap_type") or "").strip()
+        }
+
+
+def trap_split(r: EvalResult, trap_types: Mapping[str, str]) -> dict[str, tuple[int, int]]:
+    loud = set(r.false_alarms)
+    out: dict[str, tuple[int, int]] = {}
+    for sid, kind in sorted(trap_types.items(), key=lambda x: x[1]):
+        quiet, total = out.get(kind, (0, 0))
+        out[kind] = (quiet + (sid not in loud), total + 1)
+    return out
+
+
 def load_answers(path: str | Path) -> list[tuple[str, str, int | None]]:
     with open(path, newline="") as f:
         reader = csv.DictReader(f)
@@ -167,7 +185,7 @@ def _ci(successes: int, n: int) -> str:
     return f"{successes}/{n} (95% CI {lo:.0%}-{hi:.0%})"
 
 
-def report(r: EvalResult, ok: bool) -> str:
+def report(r: EvalResult, ok: bool, trap_types: Mapping[str, str] | None = None) -> str:
     lines = [
         f"{'PASS' if ok else 'FAIL'}  planted={r.planted} flagged={r.flagged} caught={r.caught}",
         f"recall={r.recall:.1%}  precision={r.precision:.1%}  reason accuracy={r.reason_accuracy:.1%}",
@@ -175,6 +193,9 @@ def report(r: EvalResult, ok: bool) -> str:
     ]
     if r.traps:
         lines.append(f"traps stayed quiet: {_ci(r.traps_quiet, r.traps)}")
+        if trap_types:
+            split = trap_split(r, trap_types)
+            lines.append("  by type: " + ", ".join(f"{k} {q}/{n}" for k, (q, n) in split.items()))
     if r.missed:
         lines.append("missed: " + ", ".join(r.missed))
     if r.false_alarms:
@@ -191,7 +212,11 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     result = score(load_key(args.answer_key), load_answers(args.answers))
     ok = passes(result)
-    print(report(result, ok))
+    key, answers = load_key(args.answer_key), load_answers(args.answers)
+    answered = {a[0] for a in answers} & set(key)
+    traps = {sid for sid, (label, _) in key.items() if label == NO_ERROR}
+    print(report(result, ok, load_trap_types(args.answer_key)))
+    print(f"answered by the AI: {len(answered)}/{len(key)} rows (traps {len(answered & traps)}/{len(traps)})")
     return 0 if ok else 1
 
 
