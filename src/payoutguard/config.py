@@ -23,6 +23,7 @@ class Settings:
     starrocks_port: int = 9030
     starrocks_user: str = "payoutguard_ro"
     _webhook_token: str | None = field(default=None, repr=False)
+    _api_token: str | None = field(default=None, repr=False)
     _starrocks_password: str | None = field(default=None, repr=False)
 
     @classmethod
@@ -34,6 +35,7 @@ class Settings:
             starrocks_port=int(env.get("STARROCKS_PORT") or 9030),
             starrocks_user=_clean(env.get("STARROCKS_USER")) or "payoutguard_ro",
             _webhook_token=_clean(env.get("TASKADE_WEBHOOK_TOKEN")),
+            _api_token=_clean(env.get("TASKADE_API_TOKEN")),
             _starrocks_password=_clean(env.get("STARROCKS_PASSWORD")),
         )
 
@@ -49,6 +51,15 @@ class Settings:
         if not self.has_webhook_token:
             raise RuntimeError("TASKADE_WEBHOOK_TOKEN is not set")
         return {"Authorization": f"Bearer {self._webhook_token}"}
+
+    @property
+    def has_api_token(self) -> bool:
+        return bool(self._api_token) and self._api_token.lower() not in _PLACEHOLDERS
+
+    def api_auth_header(self) -> dict[str, str]:
+        if not self.has_api_token:
+            raise RuntimeError("TASKADE_API_TOKEN is not set")
+        return {"Authorization": f"Bearer {self._api_token}"}
 
     def __str__(self) -> str:
         token = "set" if self.has_webhook_token else "not set"

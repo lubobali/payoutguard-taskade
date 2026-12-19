@@ -1,4 +1,4 @@
-.PHONY: install check test lint export roster plant taskade webhook-probe close-run
+.PHONY: install check test lint export roster plant taskade webhook-probe close-run pull-eval
 install:
 	uv sync
 lint:
@@ -18,3 +18,5 @@ webhook-probe:
 	set -a; [ -f .env ] && . ./.env; set +a; uv run python -m payoutguard.webhook probe
 close-run:
 	set -a; [ -f .env ] && . ./.env; set +a; uv run python -m payoutguard.webhook run --month $(MONTH)
+pull-eval:
+	set -a; [ -f .env ] && . ./.env; set +a; uv run python -m payoutguard.taskade_api --set $(SET)
