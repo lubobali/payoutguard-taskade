@@ -307,3 +307,18 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   alone took the bar from ~30% to 94%). Agent checks and logins cost nothing.
 - Known gaps: Agent Support chat is still rules-only (EVE: the chat cannot get a trusted per-user statement
   context), so the "I think I was underpaid" test is not statement-aware yet. Dashboard banner text is stale.
+
+## 2026-12-19 · Step 5b: real AI run on the November demo set
+
+- Trigger: "Check month" changed from Agent Tool to a **Webhook with Bearer token**. Runs on demand from
+  `make close-run MONTH=2026-11`, no chat credits. URL + token live only in `.env` (gitignored), never printed.
+- Webhook check (`make webhook-probe`): missing token -> 401, wrong token -> 401, right token -> 200.
+  Saved in `data/evidence/webhook_test.json`.
+- Least privilege: Residual Checker now has **0 tools** (Taskade Actions + Media turned off). Only the flow writes
+  the 4 review fields.
+- Canary: Find step limited to 1 row where `ai_reason` is empty, run once, checked the row, then the other 7.
+- Result: 8/8 right reason and amount, all set to `needs approval`. Details in EVAL_LOG.
+- Cost: **130 credits per row** (monthly 23,800 -> 23,670 for 1 row, -> 22,760 after 7 more).
+- Catch: Find tasks "Limit" cannot be blank in manual mode; leaving it blank turned the flow **Off** on save
+  ("String must contain at least 1 character"). Set it to 50.
+- Catch: run details do not show steps inside the loop; read the result from the project CSV export instead.

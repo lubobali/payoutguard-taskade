@@ -193,3 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     ok = passes(result)
     print(report(result, ok))
     return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
