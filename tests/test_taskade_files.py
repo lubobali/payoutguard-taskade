@@ -49,7 +49,7 @@ def test_live_history_is_clean_and_november_has_only_the_demo_mistakes():
 
 
 def test_dollars_equal_cents_everywhere():
-    for name in ("live_statements.csv", "eval_dev.csv"):
+    for name in ("live_statements.csv", "eval_dev.csv", "eval_test.csv"):
         for r in rows(name):
             for c in ("expected_commission", "paid_commission", "owed"):
                 assert Decimal(r[f"{c}_usd"]) * 100 == int(r[f"{c}_cents"])
@@ -78,10 +78,28 @@ def test_questions_do_not_leak_the_label():
     assert mistakes & traps
 
 
-def test_no_test_set_rows_are_written_yet():
-    assert "eval_test.csv" not in files()
-    test_ids = {r["statement_id"] for r in csv.DictReader(open(DATA / "eval" / "test_key.csv"))}
-    assert not test_ids & {r["statement_id"] for r in rows("eval_dev.csv")}
+def test_eval_test_has_180_unlabelled_shuffled_rows_matching_the_frozen_key():
+    ev = rows("eval_test.csv")
+    key = {r["statement_id"]: r["label"] for r in csv.DictReader(open(DATA / "eval" / "test_key.csv"))}
+    assert len(ev) == 180 and list(ev[0]) == list(EVAL_COLUMNS)
+    assert not FORBIDDEN & set(ev[0])
+    ids = [r["statement_id"] for r in ev]
+    assert set(ids) == set(key) and len(set(ids)) == 180
+    assert ids != sorted(ids)
+    assert [r["eval_row"] for r in ev] == [f"T{i:03d}" for i in range(1, 181)]
+    assert all(r["agent_question"] for r in ev)
+    assert not set(ids) & {r["statement_id"] for r in rows("eval_dev.csv")}
+    assert len(files()["eval_test.csv"].encode()) < 5_000_000
+    # every error row is a mismatch and every trap is ok: the file matches the key the AI never sees
+    for r in ev:
+        assert (r["check_status"] == "ok") == (key[r["statement_id"]] == "no_error")
+    for r in ev:
+        assert not (r["ai_reason"] or r["ai_explanation"] or r["ai_owed_usd"] or r["review_status"])
+
+
+def test_adding_the_test_file_did_not_change_the_dev_file():
+    on_disk = (DATA / "taskade" / "eval_dev.csv").read_text()
+    assert files()["eval_dev.csv"] == on_disk
 
 
 def test_rules_and_prompt_mention_every_reason_and_the_safety_rules():

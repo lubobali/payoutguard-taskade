@@ -1,4 +1,4 @@
-"""Build the files Lubo uploads to Taskade: live app data, eval rows (no labels), rules doc, EVE prompt.
+"""Build the files Lubo uploads to Taskade: live app data, eval rows dev + test (no labels), rules doc, EVE prompt.
 
 Two places, never mixed: the live app gets clean history + November (demo);
 the eval project gets only eval rows.
@@ -139,19 +139,26 @@ def build_all(data: Path, seed: int) -> dict[str, str]:
     # eval dev: only the dev rows, shuffled, no labels; questions drawn from one pool for every row
     rng = random.Random(seed)  # noqa: S311 - seeded on purpose: reproducible fake data, not crypto
     by_id = {p["statement_id"]: p for p in paid}
-    dev_ids = [k["statement_id"] for k in _read(data / "eval" / "dev_key.csv")]
-    rng.shuffle(dev_ids)
-    eval_dev = []
-    for i, sid in enumerate(dev_ids, start=1):
-        r = _row(by_id[sid])
-        q = rng.choice(QUESTIONS).format(month=r["month"])
-        eval_dev.append({"eval_row": f"E{i:03d}", "agent_question": q, **r})
+
+    def eval_rows(set_name: str, prefix: str) -> list[dict]:
+        ids = [k["statement_id"] for k in _read(data / "eval" / f"{set_name}_key.csv")]
+        rng.shuffle(ids)
+        out = []
+        for i, sid in enumerate(ids, start=1):
+            r = _row(by_id[sid])
+            q = rng.choice(QUESTIONS).format(month=r["month"])
+            out.append({"eval_row": f"{prefix}{i:03d}", "agent_question": q, **r})
+        return out
+
+    eval_dev = eval_rows("dev", "E")  # dev first: the same seed keeps the dev file byte-identical
+    eval_test = eval_rows("test", "T")
 
     return {
         "live_statements.csv": _csv(LIVE_COLUMNS, live),
         f"close_{DEMO_MONTH}.csv": _csv(LIVE_COLUMNS, [r for r in live if r["month"] == DEMO_MONTH]),
         "monthly_totals.csv": _csv(TOTAL_COLUMNS, _monthly_totals(live)),
         "eval_dev.csv": _csv(EVAL_COLUMNS, eval_dev),
+        "eval_test.csv": _csv(EVAL_COLUMNS, eval_test),
         "rules.md": (ROOT / "taskade" / "rules.md").read_text(),
         "eve_prompt.md": (ROOT / "taskade" / "eve_prompt.md").read_text(),
     }
