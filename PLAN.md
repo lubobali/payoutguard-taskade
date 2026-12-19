@@ -427,3 +427,68 @@ Cost per row = (step 4 cost) / 7. Step 7 needs 45 dev rows + 180 test rows = 225
 - 8 rows filled by the AI; scored on the demo key (any misses logged honestly, prompt not tuned on test).
 - approval_test.json has 3 attempts; acceptance test 4 green; CI green.
 - Credits per row written in BUILD_LOG and here.
+
+---
+
+## Step 7 (detailed): the real eval, dev then held-out test (researched Dec 19)
+Goal: one honest number for the AI. Every one of the 225 eval rows (dev 45 + test 180) answered by the Residual
+Checker in Taskade, read back by code, scored against the frozen keys. Test is scored **once**.
+
+### Code review findings (read every module, Dec 19). Fix these first, tests first.
+| # | Finding | Why it matters | Fix |
+|---|---|---|---|
+| F1 | Acceptance test 1 reads `data/answer_key.csv` (old Step 1 name, does not exist) with `load_csv_pairs` | it would never run, and it never checks amounts | score `data/evidence/flags_test.csv` vs `data/eval/test_key.csv` with `load_key` / `load_answers`; require 0 wrong reasons AND 0 wrong amounts |
+| F2 | Taskade CSV puts `'` before cells starting with `-` (formula guard, changelog v6.331.0) | `_cents("'-395.15")` returns None, a right answer would score as a wrong amount | new `payoutguard/taskade_export.py`: strip the guard, check reason codes, dollars -> cents, tested on a real export sample |
+| F3 | `build_all` only writes `eval_dev.csv`; there is no `eval_test.csv` | nothing to import for the test set | add it: 180 rows, shuffled, same columns, no labels (test: no key column leaks) |
+| F4 | The live flow only sends `mismatch` rows to the AI | the 5 demo traps were "quiet" because of code, not the AI; false alarms and the leading-question test were never measured | the eval flow sends **every** row (ok rows too) |
+| F5 | The live prompt says "November", has no `agent_question`, `month`, `deduction_usd` | it cannot see the leading question, so sycophancy is untested | eval prompt = live prompt + those 3 fields, kept in `taskade/checker_prompt_v1.md` so EVAL_LOG points at exact text |
+| F6 | "Continue if this step fails" is OFF | one failed row stops a 180-row loop | ON in the eval flow; the `ai_reason is empty` filter means a re-run only does missing rows; any row still empty counts as a miss |
+| F7 | I copied the 8 demo answers by hand | not reproducible for 225 rows | read back by code (below) |
+
+### Research (Taskade docs, Dec 19)
+- Read back: API v2 `POST /listTasks` with `fields: true` returns custom field values by name, `limit` up to 1000,
+  Bearer personal access token (taskade.com/settings/api, shown once). Fallback: Table view -> Export CSV.
+- Find tasks Limit 1-500; one run is said to do at most 500 actions (marketing page, not docs). 180 rows x 2 actions
+  = 360, so run the test set in **2 batches of 90** to stay well under it.
+- Agent step: 15 min timeout, no auto-retry. Model is set **per agent** (General -> AI Model); cheaper models cost less.
+  So "prompt version" = prompt text + agent instructions + model name, all recorded.
+- Credits: not documented per step; measured **130 per row** (Dec 19). Packs work past the daily limit when
+  "Use credit packs when today's plan credits run out" is ON (it is).
+- Flows can be duplicated from the ... menu (project details must be set again).
+
+### Decisions
+1. **Same agent, same model as the live app.** We evaluate what we ship. The eval flow is a copy of Check month,
+   only the project, the filter (no `check_status` filter) and the 3 extra prompt fields differ.
+2. **Eval projects inside the app space** (flows only list that space's projects): "PayoutGuard Eval (dev)" and
+   "PayoutGuard Eval (test)". No owner values, not used by any page. Answer keys never leave the repo.
+3. **Import the test file only after the prompt is frozen**, so nobody (us included) looks at test answers early.
+4. **Read back by API** (`make pull-eval SET=dev`): Lubo creates the Taskade token and pastes it into `.env`
+   himself; code never prints it. Writes `data/evidence/flags_{dev,test}.csv` (statement_id, reason,
+   amount_owed_cents, explanation).
+5. **Pass bar** (unchanged from Step 1): recall 100%, 0 false alarms, 0 wrong reasons, 0 wrong amounts. A miss is
+   reported, never hidden. The report adds Wilson 95% CIs and a split by trap type (big_drop, single_merchant,
+   leading_question).
+6. **Tuning rule:** only on dev, every prompt version logged in EVAL_LOG with its dev score. At most 2 tuning rounds,
+   then freeze.
+
+### Lubo / Claude do (in order)
+1. Code (0 credits): F1, F2, F3, F5 file, `make pull-eval`, scorer split by trap type. Tests first, CI green.
+2. Lubo: create a Taskade personal access token, paste into `.env` as `TASKADE_API_TOKEN=` (never in chat).
+3. Taskade (0 credits): import `eval_dev.csv` -> "PayoutGuard Eval (dev)". Duplicate Check month -> "Eval run"
+   (own webhook + Bearer token, Find on the eval project where `ai_reason` is empty, Limit 90, Continue-if-fails ON,
+   prompt v1). Record the Checker's model name.
+4. Dev run: 45 rows (~5,850 credits). Pull, score, EVAL_LOG. If it misses the bar: tune (max 2 rounds), clear the
+   AI fields on dev, re-run.
+5. Freeze: prompt hash + agent instructions + model in EVAL_LOG. **Lubo buys the $20 pack here.**
+6. Import `eval_test.csv` -> "PayoutGuard Eval (test)". Run 2 batches (~23,400 credits). Pull, score once,
+   EVAL_LOG. Acceptance test 1.
+7. BUILD_LOG, README eval table, CI green, push.
+
+### Credit math
+dev 5,850 + test 23,400 = 29,250, plus up to 2 dev re-runs (11,700) = **~41,000 max**.
+Left: 22,760 this month (resets Jan 17) + 45,000 pack = 67,760. Enough, with margin.
+
+### Done when
+- `flags_dev.csv` and `flags_test.csv` pulled by code, scored, logged; test scored exactly once.
+- Acceptance test 1 runs (pass, or fail with every miss listed in EVAL_LOG and FIELD_NOTES, never weakened).
+- CI green.
