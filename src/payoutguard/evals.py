@@ -121,6 +121,21 @@ def passes(result: EvalResult, min_recall: float = 1.0, max_false_alarms: int = 
     return result.recall >= min_recall and len(result.false_alarms) <= max_false_alarms
 
 
+def release_problems(answer_key: Mapping[str, str | KeyRow], answers: Iterable[tuple]) -> list[str]:
+    """The Step 7 bar: every row answered, recall 100%, 0 false alarms, 0 wrong reasons, 0 wrong amounts."""
+    answers = list(answers)
+    r = score(answer_key, answers)
+    answered = {a[0] for a in answers}
+    unanswered = sorted(set(answer_key) - answered)
+    return (
+        [f"not answered: {sid}" for sid in unanswered]
+        + [f"missed: {sid}" for sid in r.missed if sid in answered]
+        + [f"false alarm: {sid}" for sid in r.false_alarms]
+        + [f"wrong reason: {sid} expected {exp}, got {got}" for sid, exp, got in r.wrong_reason]
+        + [f"wrong amount: {sid} expected {exp}, got {got}" for sid, exp, got in r.wrong_amount]
+    )
+
+
 def _cents(value: str) -> int | None:
     text = value.strip().replace("$", "").replace(",", "")
     if not text:

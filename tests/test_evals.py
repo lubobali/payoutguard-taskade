@@ -188,3 +188,18 @@ def test_report_says_how_many_key_rows_the_ai_actually_answered(tmp_path, capsys
     (tmp_path / "ans.csv").write_text("statement_id,reason,amount_owed_cents\nA,wrong_split,100\n")
     main([str(tmp_path / "key.csv"), str(tmp_path / "ans.csv")])
     assert "answered by the AI: 1/2 rows (traps 0/1)" in capsys.readouterr().out
+
+
+def test_release_bar_lists_every_problem_and_is_empty_only_when_perfect():
+    from payoutguard.evals import release_problems
+
+    key = {"A": ("wrong_split", 100), "B": ("overpaid", -50), "C": ("no_error", 0), "D": ("rounding", 1)}
+    perfect = [("A", "wrong_split", 100), ("B", "overpaid", -50), ("C", "no_error", 0), ("D", "rounding", 1)]
+    assert release_problems(key, perfect) == []
+
+    bad = [("A", "wrong_split", 101), ("B", "missing_merchant", -50), ("C", "rounding", 1)]
+    problems = release_problems(key, bad)
+    assert "wrong amount: A" in "\n".join(problems)
+    assert "wrong reason: B" in "\n".join(problems)
+    assert "false alarm: C" in "\n".join(problems)
+    assert "not answered: D" in "\n".join(problems)

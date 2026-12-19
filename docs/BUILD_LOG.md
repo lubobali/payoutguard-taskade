@@ -327,3 +327,18 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Approval test (3 attempts, `data/evidence/approval_test.json`): approve -> 1 Outbox task; reject the note -> run
   stops, Outbox unchanged; reject in the review queue -> filter stops before drafting. Nothing left without approval.
 - Catch: review_status is a text cell; pressing Enter adds a new line. Type the value and click outside instead.
+
+## 2026-12-19 · Step 7.1: eval code (0 credits)
+
+- Deep read of every module found 7 gaps (PLAN.md Step 7, F1-F7). Fixed in code, tests first:
+  - `taskade_export.py`: reads answers back exactly. Taskade's CSV guard turns `-395.15` into `'-395.15`; the old
+    scorer would have marked that right answer as a wrong amount. Empty answers are listed, never dropped.
+  - `eval_test.csv`: the 180 held-out rows (shuffled, no labels). Dev file stays byte-identical.
+  - `taskade/checker_prompt_v1.md`: the eval prompt, versioned. Live wording + `agent_question`, `month`, `era`,
+    `deduction_usd`; not tied to November.
+  - `taskade_api.py` + `make pull-eval SET=dev|test`: pulls answers with the Action API v2 (`listTasks`, custom fields
+    by name, paging, Decimal numbers, 429 retry). Token in `.env`, never printed.
+  - Scorer: traps split by type, and "answered by the AI: x/y". It now says out loud that the demo traps were never
+    sent to the AI (0/5).
+  - Acceptance test 1 was pointing at a file that never existed and ignored amounts. Now: held-out key + pulled answers,
+    must have 0 unanswered, 0 misses, 0 false alarms, 0 wrong reasons, 0 wrong amounts.

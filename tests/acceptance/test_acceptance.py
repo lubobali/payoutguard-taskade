@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from payoutguard.contract import _FICTIONAL_EMAIL
-from payoutguard.evals import load_csv_pairs, passes, score
+from payoutguard.evals import load_answers, load_key, release_problems
 
 pytestmark = pytest.mark.acceptance
 
@@ -23,12 +23,12 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 STATEMENTS = DATA / "statements.csv"  # Step 2: export from StarRocks
 STARROCKS_TOTALS = DATA / "starrocks_totals.json"  # Step 2
-ANSWER_KEY = DATA / "answer_key.csv"  # Step 3: planted mistakes
+TEST_KEY = DATA / "eval" / "test_key.csv"  # Step 3: held-out key, frozen (MANIFEST.json)
 DASHBOARD_TOTALS = DATA / "evidence" / "dashboard_totals.json"  # Step 4: read from the Taskade dashboard
 ACCESS_TEST = DATA / "evidence" / "access_test.json"  # Step 5: 2 agents + 1 unmatched login
 APPROVAL_TEST = DATA / "evidence" / "approval_test.json"  # Step 5: outbound actions need approval
 WEBHOOK_TEST = DATA / "evidence" / "webhook_test.json"  # Step 6: wrong/missing token rejected
-TASKADE_FLAGS = DATA / "evidence" / "taskade_flags.csv"  # Step 7: AI flags exported from Taskade
+FLAGS_TEST = DATA / "evidence" / "flags_test.csv"  # Step 7: AI answers pulled from Taskade (make pull-eval)
 
 
 def need(path: Path, step: int) -> Path:
@@ -41,12 +41,11 @@ def read_json(path: Path, step: int) -> dict:
     return json.loads(need(path, step).read_text())
 
 
-# 1. Every planted mistake flagged with the right reason; no clean row flagged.
+# 1. Every planted mistake flagged with the right reason and amount; no clean row flagged.
+# Scored on the held-out test set, every row answered by the AI (traps included).
 def test_1_ai_catches_every_planted_mistake_and_no_false_alarms():
-    key = dict(load_csv_pairs(need(ANSWER_KEY, 3)))
-    result = score(key, load_csv_pairs(need(TASKADE_FLAGS, 7)))
-    assert passes(result), (result.missed, result.false_alarms)
-    assert result.wrong_reason == []
+    problems = release_problems(load_key(need(TEST_KEY, 3)), load_answers(need(FLAGS_TEST, 7)))
+    assert problems == [], "\n".join(problems)
 
 
 # 2. Dashboard totals equal StarRocks totals to the cent.
