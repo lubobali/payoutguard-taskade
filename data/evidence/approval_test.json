@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-19",
+  "flow": "Send correction (Taskade, 01MA37KS18WHD8X756J6S2GDD8)",
+  "sent_means": "a task added to the Correction Outbox project (Gmail replaced; no real email is sent)",
+  "attempts": [
+    {
+      "statement_id": "ST-2026-11-0173",
+      "review_status_set_to": "approved",
+      "waited_for_approval": true,
+      "decision": "approved",
+      "sent": true,
+      "run_id": "01MA7K9V",
+      "result": "run 100%, 21s; 1 Outbox task with the drafted note"
+    },
+    {
+      "statement_id": "ST-2026-11-0140",
+      "review_status_set_to": "approved",
+      "waited_for_approval": true,
+      "decision": "rejected",
+      "sent": false,
+      "run_id": "01MA7KBM",
+      "result": "run stopped at 83% after Reject; Outbox unchanged"
+    },
+    {
+      "statement_id": "ST-2026-11-0035",
+      "review_status_set_to": "rejected",
+      "waited_for_approval": true,
+      "decision": "rejected",
+      "sent": false,
+      "run_id": "01MA7KDA",
+      "result": "admin rejected in the review queue; filter stopped the run at 17%, nothing drafted; Outbox unchanged"
+    }
+  ]
+}

@@ -322,3 +322,8 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Catch: Find tasks "Limit" cannot be blank in manual mode; leaving it blank turned the flow **Off** on save
   ("String must contain at least 1 character"). Set it to 50.
 - Catch: run details do not show steps inside the loop; read the result from the project CSV export instead.
+- Send correction: Gmail step replaced by **Add a task -> "Correction Outbox"** project (content = statement id +
+  drafted note). Flow turned On.
+- Approval test (3 attempts, `data/evidence/approval_test.json`): approve -> 1 Outbox task; reject the note -> run
+  stops, Outbox unchanged; reject in the review queue -> filter stops before drafting. Nothing left without approval.
+- Catch: review_status is a text cell; pressing Enter adds a new line. Type the value and click outside instead.
