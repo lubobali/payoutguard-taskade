@@ -70,3 +70,42 @@ def test_refuses_without_url_or_token():
 def test_month_must_look_like_a_month(server):
     with pytest.raises(ValueError):
         webhook.run_close(settings(server), "November")
+
+
+def eval_settings(url, token=TOKEN):
+    return Settings.from_env(
+        {
+            "TASKADE_WEBHOOK_URL": "http://127.0.0.1:9/live-flow-must-not-be-hit",
+            "TASKADE_WEBHOOK_TOKEN": "live-token-not-used-here-123456",
+            "TASKADE_EVAL_WEBHOOK_URL": url,
+            "TASKADE_EVAL_WEBHOOK_TOKEN": token,
+        }
+    )
+
+
+def test_run_eval_posts_set_to_the_eval_flow_only(server):
+    assert webhook.run_eval(eval_settings(server), "dev") == 200
+    assert _Fake.seen == [{"auth_ok": True, "body": {"eval_set": "dev", "source": "payoutguard-eval"}}]
+
+
+def test_run_eval_rejects_unknown_set(server):
+    with pytest.raises(ValueError):
+        webhook.run_eval(eval_settings(server), "november")
+    assert _Fake.seen == []
+
+
+def test_run_eval_needs_its_own_url_and_never_falls_back_to_live():
+    s = Settings.from_env({"TASKADE_WEBHOOK_URL": "http://x/live", "TASKADE_WEBHOOK_TOKEN": TOKEN})
+    with pytest.raises(RuntimeError, match="TASKADE_EVAL_WEBHOOK_URL"):
+        webhook.run_eval(s, "dev")
+
+
+def test_run_eval_raises_on_rejection_without_leaking_token(server):
+    with pytest.raises(RuntimeError) as e:
+        webhook.run_eval(eval_settings(server, "wrong-eval-token-abcdefgh"), "dev")
+    assert "401" in str(e.value) and "wrong-eval-token" not in str(e.value)
+
+
+def test_eval_token_hidden_from_str_and_repr():
+    s = eval_settings("http://x/hook", "secret-eval-token-zzzz-1234")
+    assert "secret-eval-token" not in str(s) and "secret-eval-token" not in repr(s)

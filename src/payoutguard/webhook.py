@@ -1,6 +1,8 @@
 """Month-end trigger: POST to Taskade's "Check month" webhook with a Bearer token.
 
 The token comes from .env (TASKADE_WEBHOOK_TOKEN) and is never printed or logged.
+`eval` starts the separate "Eval run" flow (TASKADE_EVAL_WEBHOOK_URL/TOKEN); it never
+falls back to the live flow, so an eval can't touch the real close.
 `probe` sends only a missing and a wrong token, so it never starts the flow (no AI credits).
 """
 
@@ -18,6 +20,7 @@ from payoutguard.config import Settings
 
 _MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 EVIDENCE = Path("data/evidence/webhook_test.json")
+EVAL_SETS = ("dev", "test")
 
 
 def _post(url: str, headers: dict[str, str], payload: dict) -> int:
@@ -49,6 +52,18 @@ def run_close(s: Settings, month: str) -> int:
     return status
 
 
+def run_eval(s: Settings, eval_set: str) -> int:
+    if eval_set not in EVAL_SETS:
+        raise ValueError(f"eval set must be one of {EVAL_SETS}, got {eval_set!r}")
+    if not s.eval_webhook_url:
+        raise RuntimeError("TASKADE_EVAL_WEBHOOK_URL is not set")
+    payload = {"eval_set": eval_set, "source": "payoutguard-eval"}
+    status = _post(s.eval_webhook_url, s.eval_webhook_auth_header(), payload)
+    if not 200 <= status < 300:
+        raise RuntimeError(f"Taskade rejected the eval trigger: HTTP {status}")
+    return status
+
+
 def probe_rejections(s: Settings) -> dict[str, int]:
     url = _need_url(s)
     payload = {"month": "probe", "source": "payoutguard-probe"}
@@ -68,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run", help="start Check month for a month (spends AI credits)")
     run.add_argument("--month", required=True)
+    ev = sub.add_parser("eval", help="start the Eval run flow (spends AI credits)")
+    ev.add_argument("--set", dest="eval_set", choices=EVAL_SETS, required=True)
     sub.add_parser("probe", help="send missing + wrong token only (never starts the flow)")
     a = p.parse_args(argv)
     s = Settings.from_env()
@@ -75,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
         status = run_close(s, a.month)
         _save({"right_token_status": status})
         print(f"accepted: HTTP {status}")
+    elif a.cmd == "eval":
+        print(f"eval {a.eval_set} accepted: HTTP {run_eval(s, a.eval_set)}")
     else:
         result = probe_rejections(s)
         _save(result)

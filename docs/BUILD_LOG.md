@@ -342,3 +342,11 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
     sent to the AI (0/5).
   - Acceptance test 1 was pointing at a file that never existed and ignored amounts. Now: held-out key + pulled answers,
     must have 0 unanswered, 0 misses, 0 false alarms, 0 wrong reasons, 0 wrong amounts.
+
+## 2026-12-19 · Step 7.3: Eval run flow (0 credits)
+
+- Copied Check month into a separate **Eval run** flow, so the eval never writes to the November close.
+- Every eval row goes to the AI, ok rows too. The live flow only sends mismatches, so false alarms were never tested.
+- Prompt v1 with 17 linked fields. A failed row is skipped and counts as a miss, it does not stop the run.
+- `make eval-run SET=dev` triggers it; its URL and token live in `.env` under their own names (5 new tests, 156 pass).
+- The checker agent runs on TSK-Auto (Taskade picks the model). Noted as a limit, same as the live app.

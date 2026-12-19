@@ -503,3 +503,12 @@ Left: 22,760 this month (resets Jan 17) + 45,000 pack = 67,760. Enough, with mar
 - `flags_dev.csv` and `flags_test.csv` pulled by code, scored, logged; test scored exactly once.
 - Acceptance test 1 runs (pass, or fail with every miss listed in EVAL_LOG and FIELD_NOTES, never weakened).
 - CI green.
+
+### ✅ Step 7.3 Taskade setup (Dec 19, 0 credits)
+- Flow **Eval run** (copy of Check month, id 01MA7P30GXNFXBYYPM2J7V3B4V), Active, webhook + Bearer.
+  - Find: project PayoutGuard Eval (dev), `ai_reason` is empty AND `statement_id` is not empty (skips the title row), limit 90. No `check_status` filter, so ok rows go to the AI too (F4).
+  - Ask Residual Checker: prompt v1 text + all 17 fields from the loop item; structured output, 7 reasons; Continue if fails = ON, "stop here" = skip the row (F6).
+  - Write: Update custom fields in **PayoutGuard Eval (dev)** (not November), 4 fields: ai_reason, ai_explanation, ai_owed_usd, review_status.
+- Agent model: **TSK-Auto** (Taskade router). Same as live, so the eval measures what users get. Limit: the router may pick different models on different days; logged in EVAL_LOG.
+- Code: `make eval-run SET=dev|test` posts to TASKADE_EVAL_WEBHOOK_URL only, never falls back to the live flow (tests).
+- For the test set: switch Find + Write project to PayoutGuard Eval (test) after import (Step 7.6).
