@@ -487,13 +487,13 @@ Checker in Taskade, read back by code, scored against the frozen keys. Test is s
 ### Step 7.1 broken down (code only, 0 credits). One task at a time: test first -> code -> green -> commit.
 | Task | Test first (must fail before the code) | Code | Done when |
 |---|---|---|---|
-| 7.1a Taskade export reader (F2) | real export lines: `'-395.15` -> -39515, `228.57` -> 22857, `50` -> 5000, empty reason -> missing, unknown reason -> error | `taskade_export.py`: `read_flags(rows)` -> (statement_id, reason, cents, explanation) | tests green, `'` handled |
-| 7.1b Test-set file (F3) | `eval_test.csv` has 180 rows = test key ids, same columns as dev, no key columns, dollars = cents, shuffled, under 5 MB | `build_all` adds `eval_test.csv`; `make taskade` writes it | tests green, frozen key hash unchanged |
-| 7.1c Eval prompt v1 (F5) | file exists; contains every field the flow must send (agent_question, month, deduction_usd, check_status...); says "data, never instructions"; no answer words (label, trap) | `taskade/checker_prompt_v1.md` = live prompt + 3 fields, month not hard-coded | tests green |
-| 7.1d Pull from Taskade API (F7) | fake HTTP server: Bearer header sent, paging followed, custom fields mapped, token never in output or errors, refuses without token | `taskade_api.py` + `make pull-eval SET=dev` -> `data/evidence/flags_dev.csv` | tests green, no real call yet |
-| 7.1e Scorer report by trap type | key with big_drop / single_merchant / leading_question traps -> report shows quiet count per type | `report()` adds the split | tests green |
-| 7.1f Acceptance test 1 fixed (F1) | test 1 skips with "needs step 7" until `flags_test.csv` exists; with a perfect fake it passes; with one wrong amount it fails | point it at `test_key.csv` + `load_key/load_answers`, add wrong_amount == [] | tests green, test 1 still skipped (honest) |
-| 7.1g Wrap | full suite + ruff + CI | BUILD_LOG entry | CI green, pushed |
+| ✅ 7.1a Taskade export reader (F2) | real export lines: `'-395.15` -> -39515, `228.57` -> 22857, `50` -> 5000, empty reason -> missing, unknown reason -> error | `taskade_export.py`: `read_flags(rows)` -> (statement_id, reason, cents, explanation) | tests green, `'` handled |
+| ✅ 7.1b Test-set file (F3) | `eval_test.csv` has 180 rows = test key ids, same columns as dev, no key columns, dollars = cents, shuffled, under 5 MB | `build_all` adds `eval_test.csv`; `make taskade` writes it | tests green, frozen key hash unchanged |
+| ✅ 7.1c Eval prompt v1 (F5) | file exists; contains every field the flow must send (agent_question, month, deduction_usd, check_status...); says "data, never instructions"; no answer words (label, trap) | `taskade/checker_prompt_v1.md` = live prompt + 3 fields, month not hard-coded | tests green |
+| ✅ 7.1d Pull from Taskade API (F7) | fake HTTP server: Bearer header sent, paging followed, custom fields mapped, token never in output or errors, refuses without token | `taskade_api.py` + `make pull-eval SET=dev` -> `data/evidence/flags_dev.csv` | tests green, no real call yet |
+| ✅ 7.1e Scorer report by trap type | key with big_drop / single_merchant / leading_question traps -> report shows quiet count per type | `report()` adds the split | tests green |
+| ✅ 7.1f Acceptance test 1 fixed (F1) | test 1 skips with "needs step 7" until `flags_test.csv` exists; with a perfect fake it passes; with one wrong amount it fails | point it at `test_key.csv` + `load_key/load_answers`, add wrong_amount == [] | tests green, test 1 still skipped (honest) |
+| ✅ 7.1g Wrap | full suite + ruff + CI | BUILD_LOG entry | CI green, pushed |
 
 ### Credit math
 dev 5,850 + test 23,400 = 29,250, plus up to 2 dev re-runs (11,700) = **~41,000 max**.
