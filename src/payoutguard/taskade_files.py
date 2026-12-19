@@ -1,4 +1,4 @@
-"""Build the files Lubo uploads to Taskade: live app data, eval rows dev + test (no labels), rules doc, EVE prompt.
+"""Build the files Lubo uploads to Taskade: live data, eval rows dev + test (no labels), rules, EVE prompt.
 
 Two places, never mixed: the live app gets clean history + November (demo);
 the eval project gets only eval rows.
