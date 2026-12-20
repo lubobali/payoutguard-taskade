@@ -404,3 +404,6 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Catch: the kit page shows the creator's Taskade username publicly. Pick it like a public handle.
 - Catch: the v1 note endpoint refused this token for every task (v2 has no "read note"), so notes were checked by
   the kit preview instead.
+- Later Dec 19: "Show in public listings" turned ON (Lubo's call) so the kit shows in Taskade's community gallery.
+  The live app stays invite-only ("Each person signs in", "Only people I add"). Catch: the first click on the
+  switch did not stick; the second showed a "Your app is live" dialog and then it read ON.
