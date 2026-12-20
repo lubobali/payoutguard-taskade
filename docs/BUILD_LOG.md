@@ -391,3 +391,16 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - README rewritten for a 2-minute read (proof bullets, screens, Mermaid diagram, eval table, honest limits).
   FIELD_NOTES.md: 3 product gaps with fixes, 2 strengths. `tests/test_docs.py`: links and images resolve, every
   screenshot is used, diagram present, no real email domains in public docs.
+
+## 2026-12-19 · Step 8.6: App Kit published (free, link-only)
+
+- Publish -> Let others clone -> Free. Link: https://www.taskade.com/app/payout-close-portal-y80z1ozvqoj3ylls
+  (opens logged out, HTTP 200). Not listed in public search.
+- Before publishing: TASKS.md (EVE's memory ledger) held Sofia's and Kofi's app account IDs in 3 tasks. Replaced
+  with labels by API (`updateTask`), original kept only in a local private backup. The kit then turned out to leave
+  TASKS.md out anyway (6 projects listed, not 7), but it was the right call before knowing.
+- Kit preview check: November 2026 Close ships columns only, "No items found", so the owner IDs never leave.
+  Agents keep their knowledge (rules doc) and tools; flows come with webhook triggers.
+- Catch: the kit page shows the creator's Taskade username publicly. Pick it like a public handle.
+- Catch: the v1 note endpoint refused this token for every task (v2 has no "read note"), so notes were checked by
+  the kit preview instead.
