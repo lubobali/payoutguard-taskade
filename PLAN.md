@@ -577,3 +577,11 @@ big font, GitHub README open, Taskade Runs page open. Close Gmail and anything w
 | 1:12-1:25 | FIELD_NOTES.md on GitHub | "Along the way I wrote down what a real customer would hit, and how I would fix it. This is the work I want to do as your Forward Deployed Engineer. Thank you." |
 
 Tips: one take per row is fine, cut them together. If a line feels long, drop words, never add claims.
+
+### Where we stopped (Dec 19 night)
+- DONE: 8.1-8.6. Kit live + listed publicly; app stays invite-only.
+- Video script (teleprompter page): https://claude.ai/artifact/Qx8iFEnaBwNGMxzcmzqT1q
+- Next, in order: (1) hide login email in app header (code edit, 0 credits) BEFORE recording, (2) record 8.7,
+  (3) reviewer logins (option B, new email, not the +gmail aliases), (4) email jobs@taskade.com + LinkedIn DM
+  John Xie (lead line: applied on Wellfound Dec 16), (5) GitHub: pin payoutguard-taskade, align LuBot numbers
+  (profile 260K/14K vs cover note 272K/14.6K).
