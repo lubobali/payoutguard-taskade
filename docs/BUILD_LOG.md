@@ -378,3 +378,16 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - What made it safe: the Find step only takes rows where `ai_reason` is empty, so each new webhook call resumes
   where the last stopped. A small script re-triggered after 5 minutes without progress. 6 calls total.
 - For Taskade: show the limit, mark the run as stopped (not running), and offer "continue from here".
+
+## 2026-12-19 · Step 8.1-8.5: app text fixed, screenshots, README, FIELD_NOTES (0 credits)
+
+- Live app checked with 3 logins: Finance totals equal StarRocks to the cent, Sofia sees only ST-2026-11-0054,
+  an outsider sees "No statement is linked to your account".
+- 3 stale texts fixed by hand in the app's code view (Settings -> Code, plain file edit + Save, 0 credits):
+  dashboard banner and review-queue banner said privacy was not set up (it is, Step 5a); the review intro and the
+  Approve message still talked about Gmail (replaced by the Correction Outbox in 5b). Published, checked live.
+- Catch: after a code Save, the top-right Live button becomes "Update" and one click publishes at once.
+- 6 screenshots in `docs/img/`, emails / account IDs / username blurred in the page before capture.
+- README rewritten for a 2-minute read (proof bullets, screens, Mermaid diagram, eval table, honest limits).
+  FIELD_NOTES.md: 3 product gaps with fixes, 2 strengths. `tests/test_docs.py`: links and images resolve, every
+  screenshot is used, diagram present, no real email domains in public docs.

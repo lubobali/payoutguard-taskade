@@ -521,3 +521,59 @@ Left: 22,760 this month (resets Jan 17) + 45,000 pack = 67,760. Enough, with mar
 
 ### ✅ Step 7.7 Logs + README eval table (Dec 19)
 - EVAL_LOG, BUILD_LOG (#53, #54), README results table. Next: Step 8.
+
+---
+
+## Step 8 (detailed): Ship (Dec 19)
+Goal: a Taskade person opens one link and understands the project in 2 minutes: what it is, that it works, that it
+is safe, and what I learned about their product. Everything public works from a logged-out browser.
+
+### Research (Dec 19)
+- App Kit = Publish -> Who can open it -> **Let others clone** (was "Share as kit") -> Free. Owner only. No review.
+  Copies projects, agents, automations and screens. **Private-entry projects ship no rows** (our November Close is
+  private, so a clone gets the structure, not the statements). Connected accounts and secrets stay with us.
+  Webhook-triggered flows are **off** in the copy. Unlisted (link-only) is possible: "Show in public listings" off.
+  Source: taskade.com/learn/genesis/publishing and /community-kits. Not documented: whether a logged-out person can clone.
+- The live app is invite-only (finance, sofia, kofi). One browser holds one app login, so the video needs
+  3 browser windows logged in beforehand (finance, sofia, outsider), e.g. 3 Chrome profiles.
+- The app logins are Gmail "+" aliases of a real inbox. **They must never show in a screenshot or the video.**
+- Known app gaps (do NOT claim them in the video): Agent Support chat is rules-only (not statement-aware yet);
+  dashboard banner text is stale; the newest portal UI change is saved but not live until "Update".
+
+### Decisions
+1. **Show proof, not features.** Every claim in the video has a screen behind it (numbers, a blocked login, a score).
+2. **Architecture diagram in Mermaid** inside the README: GitHub draws it, no image file to keep in sync.
+3. **Screenshots after the app is updated**, cropped, emails and account IDs blurred, saved in `docs/img/`.
+4. **App Kit unlisted + free**, linked from the README, with a note that rows do not ship (private entries) and the
+   webhook flows start off. The live app stays invite-only.
+5. **Video: Lubo records, unlisted** (YouTube or Loom). He says the words; I prepare every screen first.
+6. **FIELD_NOTES.md = 3 product gaps, written as help, not complaints**: what happened, why it matters to a customer,
+   one concrete fix. Plus 2 things Taskade did well.
+
+### Tasks (one at a time, test first where there is code)
+| Task | Who | Done when |
+|---|---|---|
+| 8.1 Make the live app current: Lubo clicks **Update**; fix the stale dashboard banner by hand if possible (EVE only if needed, ~2,000 credits) | Lubo + me | finance, sofia, kofi, outsider each checked on the live URL; numbers still match `dashboard_totals.json` |
+| 8.2 Screenshots (6): finance dashboard, review queue with AI reasons, approve -> Correction Outbox, Sofia's portal (only her row), outsider "No statement linked", Eval run Runs page | me (Lubo logs in) | in `docs/img/`, no email or account ID visible; a test checks every README image path exists |
+| 8.3 Architecture diagram (Mermaid) | me | renders on GitHub |
+| 8.4 README for recruiters: 1 line what, 3 proof bullets, screenshots, diagram, eval table, honest limits, how to run | me | read top to bottom in 2 minutes |
+| 8.5 FIELD_NOTES.md: (1) project switch breaks prompt field links (#53), (2) runs stop at ~34 rows and stay "running" (#54), (3) the daily 10K credit cap is hidden behind the monthly number (#50). Positives: EVE refused to invent data (#49), row scoping enforced by Taskade (#52) | me | each gap = what happened, customer impact, one fix |
+| 8.6 App Kit: check no secrets / private data in agents and DNA, then Publish -> Let others clone (Free, unlisted) | Lubo clicks Publish, I check | clone link opens logged out; I clone it into a test space and list what came across |
+| 8.7 Video 60-90 s (script below) | Lubo records | unlisted link opens logged out |
+| 8.8 Final check: every link in README from a logged-out browser, CI green, push | me | all links 200, CI green |
+
+### 8.7 Video script (about 85 seconds, ~190 words, speak calm, not fast)
+Before recording: 3 Chrome profiles already logged in (Finance, Sofia, Outsider), terminal open in the repo with a
+big font, GitHub README open, Taskade Runs page open. Close Gmail and anything with real emails. Do not show `.env`.
+
+| Time | Screen + action | Words to say |
+|---|---|---|
+| 0:00-0:08 | GitHub README, top of page | "Hi Taskade team, I'm Lubo. I built PayoutGuard on Taskade Genesis: an AI payout portal for a payments company with 300 sales agents. The data is fictional." |
+| 0:08-0:20 | Terminal: run `make webhook-probe`, show 401, 401, 200 | "At month end, my back office in StarRocks calculates every payout. One command sends the month to Taskade by webhook. A missing or wrong token is rejected. The right token starts the check." |
+| 0:20-0:35 | Finance profile: dashboard, then slowly scroll the 8 mismatches | "Finance sees the close. The totals match StarRocks to the cent. Code finds the mismatches, and the Residual Checker agent explains each one: the reason and the exact dollar amount." |
+| 0:35-0:47 | Review queue: open one row, click Approve, then show the new row in Correction Outbox | "Nothing goes out without a human. Finance approves, and only then the correction goes to the outbox." |
+| 0:47-0:58 | Sofia profile: her portal with one statement. Then Outsider profile: "No statement is linked to your account" | "Each sales agent signs in and sees only their own statement. Taskade enforces this on the data, not just on the page. A stranger sees nothing." |
+| 0:58-1:12 | README eval table, then terminal score output "PASS" | "Then I tested the AI like a product. 180 statements it never saw while I built it. It caught all 120 mistakes with the right reason and amount, and raised zero false alarms on 60 tricky rows." |
+| 1:12-1:25 | FIELD_NOTES.md on GitHub | "Along the way I wrote down what a real customer would hit, and how I would fix it. This is the work I want to do as your Forward Deployed Engineer. Thank you." |
+
+Tips: one take per row is fine, cut them together. If a line feels long, drop words, never add claims.
