@@ -123,4 +123,7 @@ I'm Lubo Bali, a data and AI engineer from payments: I built residual and reconc
 company, so this customer problem is one I know from the inside. I like the forward deployed work: sit with the
 team, build the thing in days, and bring back what the product should do better.
 
+I also build with MCP: my LuBot MCP server (connects AI assistants to your own analytics and files) is approved
+in the ChatGPT app directory.
+
 [LinkedIn](https://www.linkedin.com/in/lubo-bali/) · [lubobali.com](https://lubobali.com/) · [GitHub](https://github.com/lubobali)
