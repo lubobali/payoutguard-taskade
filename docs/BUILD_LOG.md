@@ -407,3 +407,10 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Later Dec 19: "Show in public listings" turned ON (Lubo's call) so the kit shows in Taskade's community gallery.
   The live app stays invite-only ("Each person signs in", "Only people I add"). Catch: the first click on the
   switch did not stick; the second showed a "Your app is live" dialog and then it read ON.
+
+## 2026-12-20 · Login email hidden in the app (0 credits)
+
+- PayoutGuardShell.tsx: header showed `auth.user.profile.email`; now "Signed in" (plus the Finance badge for admins).
+- AgentPage.tsx: "Signed in as <email>" now "Signed in as your own agent account"; the account ID box shows the first
+  13 characters, Copy ID still copies the full value. Saved in Code view, Update clicked, checked live: 0 "@" on page.
+- Why: demo video and reviewer screenshots must never show a real inbox.
