@@ -416,3 +416,6 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Why: demo video and reviewer screenshots must never show a real inbox.
 - Same day: agent page now says "Signed in as <agent name from their own row>" (e.g. Sofia Okafor), falls back to
   "your own agent account" when no row is linked. Saved + Update, live.
+- Same day: header subtitle now "PennyPerfect Payments · Finance" for admins, "· Sales agent" for agents; agents get
+  an "Agent" badge next to "Signed in" (admins keep "Finance"). Catch: the first Update click after a Save did not
+  publish; the button still said "Changes not live yet" and needed a second click.
