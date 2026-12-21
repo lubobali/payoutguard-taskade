@@ -3,7 +3,7 @@
 **A customer deployment on Taskade Genesis, done the forward deployed way: learn the workflow, build it live, ship
 it, send the gaps back to engineering.** Built in 3 days for the Taskade AI Forward Deployed Engineer role.
 
-▶️ **[Watch the 7 min demo](https://www.youtube.com/watch?v=-uXKJwtxJOE)** · 🧩 **[Clone the App Kit](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e)** · 📝 **[Field notes for engineering](FIELD_NOTES.md)**
+🌐 **[Project page](https://lubobali.com/projects/payoutguard)** · ▶️ **[Watch the 7 min demo](https://www.youtube.com/watch?v=-uXKJwtxJOE)** · 🧩 **[Clone the App Kit](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e)** · 📝 **[Field notes for engineering](FIELD_NOTES.md)**
 
 ## The customer
 
