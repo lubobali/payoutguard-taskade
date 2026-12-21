@@ -394,7 +394,7 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 
 ## 2026-12-19 · Step 8.6: App Kit published (free, link-only)
 
-- Publish -> Let others clone -> Free. Link: https://www.taskade.com/app/payout-close-portal-y80z1ozvqoj3ylls
+- Publish -> Let others clone -> Free. Link: https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e
   (opens logged out, HTTP 200). Not listed in public search.
 - Before publishing: TASKS.md (EVE's memory ledger) held Sofia's and Kofi's app account IDs in 3 tasks. Replaced
   with labels by API (`updateTask`), original kept only in a local private backup. The kit then turned out to leave

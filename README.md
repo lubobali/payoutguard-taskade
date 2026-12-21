@@ -15,7 +15,7 @@ the cent.
 - **It is safe by design.** Each agent sees only their own statement (enforced by Taskade, not the page), a
   stranger sees nothing, and no correction leaves the app without a finance approval.
 
-**Try it:** [clone the app into your own Taskade workspace](https://www.taskade.com/app/payout-close-portal-y80z1ozvqoj3ylls)
+**Try it:** [clone the app into your own Taskade workspace](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e)
 (free App Kit). You get the screens, the 3 agents and the 3 flows. The statement rows do not come with it (they are
 private entries), webhook flows start off, and no tokens are copied. The live demo itself is invite-only.
 
