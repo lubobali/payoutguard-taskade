@@ -419,3 +419,5 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Same day: header subtitle now "PennyPerfect Payments · Finance" for admins, "· Sales agent" for agents; agents get
   an "Agent" badge next to "Signed in" (admins keep "Finance"). Catch: the first Update click after a Save did not
   publish; the button still said "Changes not live yet" and needed a second click.
+- Same day: a login with no linked row now reads "Signed in as an account with no linked statement" (was "your own
+  agent account"); shows "…" while the row query is loading. Live.
