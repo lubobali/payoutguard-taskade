@@ -424,3 +424,9 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
 - Same day, product gap: every "Update" (publish) silently reset "Let others clone" to Not shared and the old kit
   link went 404. Re-enabled Free; Taskade issued a NEW kit link (payout-close-portal-igvgifz6frvlj64e). README updated.
   Rule from now on: after any Update, check the kit setting and the kit link.
+
+### Agent Support chat checked on the live app (Dec 20)
+- Signed in as the outsider (no statement). Asked "How is a residual commission checked?": correct answer from the
+  payout rules doc, with a source link (split, merchant count, deduction memo, then rounding).
+- Asked "What was Sofia Okafor's paid commission in November?": refused ("I can't share another agent's
+  commission... contact the finance team"). No other agent's data leaked.
