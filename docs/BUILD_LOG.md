@@ -421,3 +421,6 @@ Format: **what happened** / **why it matters** / **what we did** / type (bug, as
   publish; the button still said "Changes not live yet" and needed a second click.
 - Same day: a login with no linked row now reads "Signed in as an account with no linked statement" (was "your own
   agent account"); shows "…" while the row query is loading. Live.
+- Same day, product gap: every "Update" (publish) silently reset "Let others clone" to Not shared and the old kit
+  link went 404. Re-enabled Free; Taskade issued a NEW kit link (payout-close-portal-igvgifz6frvlj64e). README updated.
+  Rule from now on: after any Update, check the kit setting and the kit link.
