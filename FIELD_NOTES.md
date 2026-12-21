@@ -1,7 +1,7 @@
 # Field notes: building a real finance app on Taskade Genesis
 
 I built PayoutGuard on Taskade Pro over 3 days (Dec 17-19 2026), the way a customer would: a month-end payout close
-for 300 sales agents, with AI checks, approvals and private sign-in. These are the 3 things I think a real customer
+for 300 sales agents, with AI checks, approvals and private sign-in. These are the 4 things I think a real customer
 would hit first, why it matters to them, and one fix for each. Then 2 things Taskade does very well.
 
 Every note comes from a real moment in [docs/BUILD_LOG.md](docs/BUILD_LOG.md) (entry numbers in brackets).
@@ -42,6 +42,18 @@ in the middle, often during a demo.
 
 **Fix.** Show today's remaining credits next to the monthly number everywhere credits are shown, and before a long
 EVE build or flow run, estimate the cost and warn if it will cross today's cap.
+
+## 4. Every app Update turns kit sharing off and breaks the clone link [Dec 19, end of build log]
+
+**What happened.** After I published my App Kit, each "Update" of the live app silently reset "Let others clone"
+to Not shared. The kit link I had already put in my README went 404. Turning Free on again gave the kit a new link,
+so the old one stayed dead.
+
+**Why it matters.** A customer shares the kit link in a newsletter, a template gallery or with a partner team.
+The next small fix to the app breaks every link already sent, and nobody is told.
+
+**Fix.** Keep the kit setting and the kit link across Updates. If a reset is needed, warn before the Update
+("this will stop sharing your kit") and keep the old link as a redirect.
 
 ## What Taskade does very well
 

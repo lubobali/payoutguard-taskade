@@ -25,11 +25,11 @@ finance checks spreadsheets by hand.
 | 1 ✅ | **Acceptance tests + eval harness first (TDD)**: write the tests that define "done" before any feature | Tests exist and fail for the right reason (nothing built yet) |
 | 2 ✅ | **Data export** from StarRocks (read-only user) -> monthly residual CSV, with schema checks | Export tests pass; totals match StarRocks to the cent |
 | 3 ✅ | **Plant known mistakes** + `answer_key.csv` (fixed seed, reproducible) | Planting tests pass; every planted row is in the key |
-| 4 | **Build the Taskade app** with EVE: projects, dashboard, 3 agents, rules doc as knowledge | App runs in a "PayoutGuard (dev)" copy |
-| 5 | **Security in Taskade**: App Users sign-in, record access, "Keep agents inside this app", consent, approvals | Agent A cannot see Agent B; unmatched login sees nothing; no email without approval |
-| 6 | **Webhook pipeline**: month-end file -> Taskade webhook with Bearer token -> check runs -> admin summary | Wrong token rejected; right token triggers the check |
-| 7 | **Evals**: read the AI's flags back, score vs answer key (precision, recall, reasons) | All planted mistakes caught, 0 false alarms (or gaps documented honestly) |
-| 8 | **Ship**: publish App Kit, README for recruiters, architecture diagram, 60-90 sec video, FIELD_NOTES.md (3 product gaps) | Public links work from a logged-out browser |
+| 4 ✅ | **Build the Taskade app** with EVE: projects, dashboard, 3 agents, rules doc as knowledge | App runs in a "PayoutGuard (dev)" copy |
+| 5 ✅ | **Security in Taskade**: App Users sign-in, record access, "Keep agents inside this app", consent, approvals | Agent A cannot see Agent B; unmatched login sees nothing; no email without approval |
+| 6 ✅ | **Webhook pipeline**: month-end file -> Taskade webhook with Bearer token -> check runs -> admin summary | Wrong token rejected; right token triggers the check |
+| 7 ✅ | **Evals**: read the AI's flags back, score vs answer key (precision, recall, reasons) | All planted mistakes caught, 0 false alarms (or gaps documented honestly) |
+| 8 ✅ | **Ship**: publish App Kit, README for recruiters, architecture diagram, demo video (3 min), FIELD_NOTES.md (4 product gaps) | Public links work from a logged-out browser |
 | 9 | **Send**: LinkedIn DM to Taskade, LinkedIn Featured, lubobali.com | Sent |
 
 ## Acceptance tests (the definition of done)
@@ -578,10 +578,6 @@ big font, GitHub README open, Taskade Runs page open. Close Gmail and anything w
 
 Tips: one take per row is fine, cut them together. If a line feels long, drop words, never add claims.
 
-### Where we stopped (Dec 19 night)
-- DONE: 8.1-8.6. Kit live + listed publicly; app stays invite-only.
-- Video script (teleprompter page): https://claude.ai/artifact/Qx8iFEnaBwNGMxzcmzqT1q
-- Next, in order: (1) hide login email in app header (code edit, 0 credits) BEFORE recording, (2) record 8.7,
-  (3) reviewer logins (option B, new email, not the +gmail aliases), (4) email Taskade jobs (address on taskade.com/jobs) + LinkedIn DM
-  John Xie (lead line: applied on Wellfound Dec 16), (5) GitHub: pin payoutguard-taskade, align LuBot numbers
-  (profile 260K/14K vs cover note 272K/14.6K).
+### Status (Dec 20)
+- Steps 0-8 done: app live (invite-only), App Kit v2 published and listed, demo video on YouTube, 166 tests green.
+- Next: step 9, send it to Taskade.

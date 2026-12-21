@@ -1,25 +1,46 @@
 # PayoutGuard
 
-**An AI payout portal built on Taskade Genesis** for PennyPerfect Payments, a fictional payments company with 300
-sales agents. All data is synthetic.
+**A customer deployment on Taskade Genesis, done the forward deployed way: learn the workflow, build it live, ship
+it, send the gaps back to engineering.** Built in 3 days for the Taskade AI Forward Deployed Engineer role.
 
-Every month each sales agent earns a residual: their share of the fees from the merchants they signed. Today an
-agent emails finance "why did I earn less?" and someone checks spreadsheets by hand. PayoutGuard puts AI checks,
-a dashboard, approvals and a private agent portal on top of the back office, so the answer is fast and right to
-the cent.
+▶️ **[Watch the 3 min demo](https://www.youtube.com/watch?v=-uXKJwtxJOE)** · 🧩 **[Clone the App Kit](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e)** · 📝 **[Field notes for engineering](FIELD_NOTES.md)**
 
-**What it proves**
+## The customer
+
+**PennyPerfect Payments** (fictional, all data synthetic) pays 300 sales agents a monthly residual: their share of
+the fees from the merchants they signed. Today an agent emails finance "why did I earn less?" and someone checks
+spreadsheets by hand. One cent wrong, and the agent calls you angry.
+
+**What I shipped for them:** a live Taskade Genesis app where finance closes the month and every agent sees only
+their own statement.
+- **Month-end close:** $3.7M expected vs paid, 8 mismatches found, totals equal the warehouse to the cent.
+- **AI review queue:** code finds the mismatch, the Residual Checker agent explains why, from the payout rules doc.
+- **Human in the loop:** an approved correction is drafted, approved a second time, and waits in an Outbox. Nothing
+  is emailed by itself.
+- **Private sign-in:** finance admins see every row, each agent sees only their own, a stranger sees nothing.
+  Enforced by Taskade's server, not by the page.
+
+**Results**
 - **The AI is tested like a product.** On 180 held-out statements it never saw while I built it, it caught 120/120
   planted mistakes with the right reason and the exact dollar amount, and raised 0 false alarms on 60 tricky rows.
 - **Every number is checked.** Dashboard totals equal the StarRocks back office to the cent (acceptance test 2).
-- **It is safe by design.** Each agent sees only their own statement (enforced by Taskade, not the page), a
-  stranger sees nothing, and no correction leaves the app without a finance approval.
+- **166 tests** run in CI on every push, plus secret scanning.
 
-**Watch the demo (2 min):** [PayoutGuard on YouTube](https://www.youtube.com/watch?v=-uXKJwtxJOE)
+## The job, done
 
-**Try it:** [clone the app into your own Taskade workspace](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e)
-(free App Kit). You get the screens, the 3 agents and the 3 flows. The statement rows do not come with it (they are
-private entries), webhook flows start off, and no tokens are copied. The live demo itself is invite-only.
+Every line of the role, and where it happens in this project.
+
+| What the role asks | What I did here |
+|---|---|
+| Scope a customer workflow and build it live in Genesis with EVE | Mapped the month-end payout close, built it with EVE as a live app: dashboard, review queue, Outbox, agent portal |
+| Custom AI agents with knowledge from customer docs | 3 agents. The Residual Checker uses the payout rules doc as knowledge, has 0 tools (least privilege) and gives structured answers |
+| Automations, webhooks, REST API | 3 flows: Check month (webhook with Bearer token, 401 on a wrong one), Send correction, Eval run. Python reads results back with the Taskade REST API |
+| App User sign-in, record access, test with a second account | Private entries with an owner field, admins see every row. Tested with a second agent and an outsider before launch ([screens](#screens)) |
+| Publish an App Kit for other teams | [Free App Kit](https://www.taskade.com/app/payout-close-portal-igvgifz6frvlj64e), listed publicly. Private rows and tokens stay out |
+| Send product gaps to engineering, write guides | [FIELD_NOTES.md](FIELD_NOTES.md): 4 gaps with a fix for each. Full diary: [BUILD_LOG.md](docs/BUILD_LOG.md) |
+| Shipped LLM apps to real users, Python, APIs | Python pipeline + evals in this repo; the AI is scored against a hidden answer key, not trusted |
+| Good judgment on fast prototypes | Safety and tests first, features second ([PLAN.md](PLAN.md)). Money math stays in code, the AI only explains |
+| Explain it to an engineer and a business owner | The [demo video](https://www.youtube.com/watch?v=-uXKJwtxJOE) for the business owner, this README and the eval log for the engineer |
 
 ## Screens
 
@@ -77,7 +98,7 @@ cent, no false alarms.
 
 ## What I learned about Taskade
 
-[FIELD_NOTES.md](FIELD_NOTES.md): 3 things a real customer would hit, with a fix for each, and 2 things Taskade does
+[FIELD_NOTES.md](FIELD_NOTES.md): 4 things a real customer would hit, with a fix for each, and 2 things Taskade does
 really well. The full build diary is in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## The parts
@@ -91,7 +112,15 @@ really well. The full build diary is in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 ## Run the checks
 ```
 make install
-make check        # ruff + 160+ tests, incl. 6 acceptance tests
+make check        # ruff + 166 tests, incl. 6 acceptance tests
 ```
 
 Plan and decisions: [PLAN.md](PLAN.md). Security: [SECURITY.md](SECURITY.md). All data is fictional.
+
+## About me
+
+I'm Lubo Bali, a data and AI engineer from payments: I built residual and reconciliation systems for a payments
+company, so this customer problem is one I know from the inside. I like the forward deployed work: sit with the
+team, build the thing in days, and bring back what the product should do better.
+
+[LinkedIn](https://www.linkedin.com/in/lubo-bali/) · [lubobali.com](https://lubobali.com/) · [GitHub](https://github.com/lubobali)
